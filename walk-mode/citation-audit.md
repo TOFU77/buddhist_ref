@@ -1,10 +1,12 @@
 # 出典の点検表
 
-2026-12-28 点検。477句すべてを点検し、公開されている原典の本文が手に入るものは照合しました。
+2026-12-28 点検。はじめの477句すべてを点検し、公開されている原典の本文が手に入るものは照合しました。
 
 見つからなかった53句と、判断できなかった49句は、原典にある別の句に替えました。直しが必要だった145句は訂正しました。どちらも `db_81.js`〜`db_94.js` に反映済みです。
 
-## 結果
+2026-12-29 「現代の思想」23句（95-1〜95-23）を足し、句と出典を確かめました。一覧は最後の章にあります。
+
+## 結果（はじめの477句）
 
 | 判定 | 意味 | 句 |
 |---|---|---|
@@ -260,7 +262,7 @@
 | 85-20 | 『菩提心論』（月輪観／T32-1665） | 照見本心，湛然清淨，猶如滿月，光遍虛空，無所分別。 | 本来の心を照らし見れば、静かに澄んで清らかである。満月の光が空に行きわたり、何も分け隔てないように。 | 出典を特定できない |
 | 85-22 | 空海『即身成仏義』（即身の頌／T77-2428） | 六大無礙常瑜伽……四種曼荼各不離……三密加持速疾顯……重重帝網名即身 | 六つの大いなる元素は妨げなく結ばれ、仏と私の身・語・意が響きあって速やかに顕れる。網の珠が映しあうようなあり方を、即身という。 | 出典を特定できない |
 | 85-23 | 一行『大日経疏』（卷七・阿字／T39-1796） | 阿字是一切法教之本，凡最初開口之音，皆有阿聲。 | 阿の字は、あらゆる教えのもとである。口を開いて最初に出る音には、みな阿の声がある。 | 出典を特定できない |
-| 85-24 | 空海『声字実相義』（声字の頌／T84-2429） | 五大皆有響，十界具言語，六塵悉文字，法身是實相。 | 世界をつくるものはみな響きをもち、あらゆる世界に言葉がある。見えるもの、聞こえるものはすべて文字であり、真理の身はありのままの姿である。 | 出典を特定できない |
+| 85-24 | 空海『声字実相義』（声字の頌／T77-2429） | 五大皆有響，十界具言語，六塵悉文字，法身是實相。 | 世界をつくるものはみな響きをもち、あらゆる世界に言葉がある。見えるもの、聞こえるものはすべて文字であり、真理の身はありのままの姿である。 | 出典を特定できない |
 | 85-25 | 空海『般若心経秘鍵』（序・仏法非遥／T57-2203） | 佛法非遙，心中即近，真如非外，棄身何求。 | 仏の教えは遠くない。心の中にあって、すぐ近い。真理は外にない。この身を捨てて、どこに求めるのか。 | 出典を特定できない |
 | 85-26 | 空海『般若心経秘鍵』（真言の頌／T57-2203） | 真言不思議，觀誦無明除，一字含千理，即身證法如。 | 真言は不思議である。観じて唱えれば迷いの闇が除かれる。一字に千の理を含み、この身のまま真理を証する。 | 出典を特定できない |
 | 85-27 | 空海『般若心経秘鍵』（医王の目／T57-2203） | 醫王之目，觸途皆藥，解寶之人，礦石見寶。 | すぐれた医者の目には、道にふれるものがみな薬である。宝を知る人は、ただの石に宝を見る。 | 出典を特定できない |
@@ -286,7 +288,7 @@
 |---|---|---|---|---|
 | 84-19 | 最澄『山家学生式』（忘己利他／T74-2377） | 惡事向己，好事與他……利他，慈悲之極。 | 悪いことは自分に引き受け、好いことは人に与える。己を忘れて他を利することは、慈悲の極みである。 | 最澄『顕戒論』: 大乗の戒とは、一切衆生が成仏に至る因である。 |
 | 84-21 | 空海『即身成仏義』（自他の身／T77-2428） | 彼身即是此身，此身即是彼身，佛身即是眾生身，眾生身即是佛身。 | あの身はこの身であり、この身はあの身である。仏の身は生きるものの身であり、生きるものの身は仏の身である。 | 空海『即身成仏義』: 三密が相応することによって、この身このままで仏となり、速やかに菩提を証す。 |
-| 84-22 | 空海『声字実相義』（声と字／T84-2429） | 名教之興，非聲字不成，聲字分明而實相顯。 | 教えは、声と文字がなければ成り立たない。声と文字が明らかになって、まことの姿が顕れる。 | 空海『声字実相義』: ひとつひとつの声と文字は、いずれも法身の徳の相である。 |
+| 84-22 | 空海『声字実相義』（声と字／T77-2429） | 名教之興，非聲字不成，聲字分明而實相顯。 | 教えは、声と文字がなければ成り立たない。声と文字が明らかになって、まことの姿が顕れる。 | 空海『声字実相義』: ひとつひとつの声と文字は、いずれも法身の徳の相である。 |
 | 84-23 | 空海『十住心論』（心の病／T77-2425） | 心病雖眾，其本唯一，所謂無明是也。 | 心の病は数多いが、その根はただ一つ。まことを知らないことである。 | 空海『秘蔵宝鑰』: 十の段階の心を開き示し、迷いから究極へと導く。 |
 | 84-24 | 法然『選択本願念仏集』（富貴と貧賤／T83-2608） | 若夫以造像起塔而為本願，則貧窮困乏之類定絕往生望，然富貴者少，貧賤者甚多。 | 仏像や塔を造ることが救いの条件なら、貧しい人は望みを絶たれてしまう。しかも、富める者は少なく、貧しい者はとても多い。 | 法然『選択本願念仏集』: 阿弥陀の本願にもとづき、念仏の道を選び取る。 |
 | 84-25 | 親鸞『教行信証』（総序／T83-2646） | 難思弘誓，度難度海大船，無礙光明，破無明闇惠日。 | 思いはかれない大きな誓いは、渡りがたい海を渡す大船である。妨げられない光は、迷いの闇を破る智慧の太陽である。 | 親鸞『教行信証』: 真実の信心は、如来が本願によって回向してくださる力である。 |
@@ -296,8 +298,8 @@
 | 84-36 | 日蓮『立正安国論』（国と心／T84-2688） | 國無衰微，土無破壞，身是安全，心是禪定。 | 国が衰えず、土地が荒れ果てることがなければ、身は安全で、心は静かに定まる。 | 明恵『遺誡』: 一日怠れば、その影響は三日に及ぶ。 |
 | 85-10 | 空海『即身成仏義』（加持／T77-2428） | 佛日之影現眾生心水曰加，行者心水能感佛日名持。 | 仏の太陽の光が、人の心の水に映ることを「加」という。人の心の水が、その太陽を感じとることを「持」という。 | 空海『即身成仏義』: 身・語・意の三密が行者と仏と相応すれば、両者は平等不二となる。 |
 | 85-11 | 空海『十住心論』（病と薬／T77-2425） | 病源巨多，方藥非一，已宅遠近，道乘千差。 | 病の源は数多く、薬も一つではない。わが家までの道のりが違えば、道も乗り物もさまざまである。 | 空海『即身成仏義』: 三密が相応すれば、この身このままで菩提を得る。 |
-| 85-12 | 空海『声字実相義』（説法と文字／T84-2429） | 如來說法，必藉文字，文字所在，六塵其體。 | 仏が法を説くには、必ず文字による。その文字はどこにあるのか。見え、聞こえ、触れるもののすべてが文字である。 | 空海『声字実相義』: 声と文字はそのまま実相であり、実相はすなわち法身である。 |
-| 85-13 | 空海『声字実相義』（悟りと迷い／T84-2429） | 悟者號大覺，迷者名眾生。 | 悟った者を仏と呼び、迷う者を衆生と呼ぶ。 | 空海『声字実相義』: ひとつひとつの音声は真言であり、無量の義を含蔵している。 |
+| 85-12 | 空海『声字実相義』（説法と文字／T77-2429） | 如來說法，必藉文字，文字所在，六塵其體。 | 仏が法を説くには、必ず文字による。その文字はどこにあるのか。見え、聞こえ、触れるもののすべてが文字である。 | 空海『声字実相義』: 声と文字はそのまま実相であり、実相はすなわち法身である。 |
+| 85-13 | 空海『声字実相義』（悟りと迷い／T77-2429） | 悟者號大覺，迷者名眾生。 | 悟った者を仏と呼び、迷う者を衆生と呼ぶ。 | 空海『声字実相義』: ひとつひとつの音声は真言であり、無量の義を含蔵している。 |
 | 85-14 | 空海『秘蔵宝鑰』（序・書と本／T77-2426） | 書死諷死本何為，不知不知吾不知。 | 書くことも誦えることも絶えたなら、根本はどうなるのか。知らない、知らない、私は知らない。 | 空海『秘蔵宝鑰』: 十住心の階位を示し、凡夫から聖者に至るまで漸次に開悟させる。 |
 | 85-15 | 空海『弁顕密二教論』（醍醐と牛乳／T77-2427） | 棄醍醐而覓牛乳。 | 最上の味わいを捨てて、ただの牛乳を探し求める。 | 空海『秘蔵宝鑰』: 顕教と密教は異なるように見えても、その帰するところは二にあらず。 |
 | 85-16 | 空海『吽字義』（訶字／T77-2430） | 即知一切諸法，無不從因緣生。 | あらゆるものは、因と縁から生まれないものはないと、ただちに知る。 | 空海『吽字義』: 吽字は一切法の不二をあらわす義である。 |
@@ -333,3 +335,37 @@
 | 94-7 | 薔薇十字宣言（ファーマ）（病む人を癒やす／Fama Fraternitatis, 1614（英訳）） | to cure the sick, and that gratis | 私たちの務めは、病む人を癒やすこと、しかも無償で癒やすことだけである。 | 薔薇十字宣言（ファーマ）: 全世界の普遍的・全般的改革。 |
 | 94-8 | パラケルスス『七つの弁明』（毒と薬／Septem Defensiones, III (1538)） | Alle Dinge sind Gift, und nichts ohne Gift, allein die Dosis macht, daß ein Ding kein Gift ist | すべてのものは毒であり、毒でないものはない。ただ量だけが、毒でなくする。 | パラケルスス: すべては毒であり、毒なしには何も存在しない。量のみが毒を作る。 |
 | 94-9 | ヤーコブ・ベーメ『アウローラ』（木を見よ／Aurora, Kap. 9） | thue deine Augen auf und gehe zu einem Baume, und siehe denselben an, und besinne dich | 目を開けて、一本の木のところへ行け。その木を見つめて、よく考えよ。 | ヤーコブ・ベーメ: 光の中に闇はない。 |
+
+## 足した23句（現代の思想）
+
+著作権の残る著者が多いので、原文はごく短く引きました。句の字句は、下の出典か、ほかの公開された資料で確かめました。本そのものを通して読んではいません。
+
+- 95-5、95-10、95-13、95-15 の原文の欄は英訳か、英語で行われた講演の文です。元の言語の字句ではありません。
+- 95-14 は本の副題、95-16 は本の目次にある文章の題で、著者の日本語のまま載せています。
+- 95-16 の「生命記憶」は、解剖学者の三木成夫の言葉を杉浦康平が受けたものです。
+
+| 句 | 典籍と章句（出典） | 原文 | 訳文 | 場面を書くのに読んだもの |
+|---|---|---|---|---|
+| 95-1 | オードリー・タン（プルラリティ／職務の詩（2016年）） | when we hear "the singularity is near", let us remember: the plurality is here | シンギュラリティは近いと聞くたびに、思い出そう。プルラリティは、ここにある。 | [詩の全文を載せた Plurality のノート](https://scrapbox.io/nishio-en/Audrey_Tang,_Poetic_Digital_Minister_Job_Description) |
+| 95-2 | ティム・インゴルド『ラインズ』（線の人類学／Lines: A Brief History (2007)） | they all proceed along lines | 歩くことも、織ることも、語ることも、歌うことも、描くことも、書くことも、みな線に沿って進む。 | [Routledge 社の本の紹介](https://www.routledge.com/Lines-A-Brief-History/Ingold/p/book/9781138640399) |
+| 95-3 | ウルリッヒ・ベック『危険社会』（リスク社会／Risikogesellschaft (1986), S. 48） | Not ist hierarchisch, Smog ist demokratisch | 貧しさには上下がある。スモッグは民主的だ。 | [国際社会学会の追悼記事](https://globaldialogue.isa-sociology.org/articles/ulrich-beck-a-european-sociologist-with-a-cosmopolitan-intent) |
+| 95-4 | ミシェル・フーコー『監獄の誕生』（パノプティコン／Surveiller et punir (1975), III-3） | La visibilité est un piège | 見えることは、罠である。 | [フーコー『監獄の誕生』第3部第3章（英訳の抜粋）](https://rollins.pressbooks.pub/app/uploads/sites/3/2024/08/Foucault-panopticon.pdf) |
+| 95-5 | ユルゲン・ハーバーマス（公共圏／Öffentlichkeit（1964年の事典項目、英訳）） | a realm of our social life in which something approaching public opinion can be formed | 私たちの社会生活には、世論が生まれてくる場がある。それを公共圏と呼ぶ。 | [Wikipedia「Public sphere」](https://en.wikipedia.org/wiki/Public_sphere) |
+| 95-6 | マーシャル・マクルーハン『メディア論』（メディアはメッセージ／Understanding Media (1964), ch. 1） | The medium is the message. | メディアはメッセージである。 | [Wikipedia「The medium is the message」](https://en.wikipedia.org/wiki/The_medium_is_the_message) |
+| 95-7 | ウィトゲンシュタイン『哲学探究』（言語ゲーム／Philosophische Untersuchungen §23） | das Sprechen der Sprache ein Teil ist einer Tätigkeit, oder einer Lebensform | 言語ゲームとは、話すことは活動の一部、生活の形の一部だと、はっきり示すための言葉である。 | [Wikipedia「Sprachspiel」](https://de.wikipedia.org/wiki/Sprachspiel) |
+| 95-8 | ロバート・マートン『社会理論と社会構造』（準拠集団／Merton & Kitt (1950), pp. 50-51） | takes the values or standards of other individuals and groups as a comparative frame of reference | 人は、ほかの人や集団の価値や基準を、自分をはかる物差しにする。 | [国際社会科学事典「Reference Groups」](https://www.encyclopedia.com/social-sciences/applied-and-social-sciences-magazines/reference-groups) |
+| 95-9 | ベンヤミン『複製技術時代の芸術作品』（アウラ／Das Kunstwerk……, II） | was im Zeitalter der technischen Reproduzierbarkeit des Kunstwerks verkümmert, das ist seine Aura | 技術で複製できる時代に衰えていくもの、それは作品のアウラである。 | [Wikipedia「複製技術時代の芸術作品」（ドイツ語版）](https://de.wikipedia.org/wiki/Das_Kunstwerk_im_Zeitalter_seiner_technischen_Reproduzierbarkeit) |
+| 95-10 | ミシェル・ド・セルトー『日常的実践のポイエティーク』（都市を歩く／L'invention du quotidien (1980), VII） | The act of walking is to the urban system what the speech act is to language | 歩くことと街の関係は、話すことと言葉の関係に等しい。 | [セルトー「都市を歩く」（英訳の抄録）](https://www.taylorfrancis.com/chapters/edit/10.4324/9781351202558-48/spatial-practices-walking-city-michel-de-certeau) |
+| 95-11 | マックス・ウェーバー『社会学の根本概念』（社会的行為／Wirtschaft und Gesellschaft, I §1） | seinem von dem oder den Handelnden gemeinten Sinn nach auf das Verhalten anderer bezogen | 社会的行為とは、行う人の思う意味が、ほかの人のふるまいに向けられている行為である。 | [ウェーバー『経済と社会』第1章第1節（ドイツ語）](https://www.lernhelfer.de/sites/default/files/lexicon/pdf/BWS-POL-0045-05.pdf) |
+| 95-12 | エミール・デュルケーム『自殺論』（アノミー／Le Suicide (1897), II-5） | Une soif inextinguible est un supplice perpétuellement renouvelé. | 癒やしようのない渇きは、たえず新しくなる責め苦である。 | [デュルケーム『自殺論』第2編第5章（フランス語）](https://www.gutenberg.org/ebooks/40489) |
+| 95-13 | マルクス『経済学・哲学草稿』（疎外／Ökonomisch-philosophische Manuskripte (1844)、英訳） | The worker becomes all the poorer the more wealth he produces | 労働者は、富を多く生み出すほど、ますます貧しくなる。 | [マルクス『経済学・哲学草稿』（英訳）](https://www.marxists.org/archive/marx/works/1844/manuscripts/labour.htm) |
+| 95-14 | 松岡正剛『知の編集工学』（情報の性質／『知の編集工学』（1996年、朝日新聞社）副題） | （日本語） | 情報は、ひとりでいられない。 | [『知の編集工学』の書評](https://gitanez.seesaa.net/article/107931255.html) |
+| 95-15 | カール・グスタフ・ユング『元型論』（集合的無意識／The Concept of the Collective Unconscious (1936)） | a second psychic system of a collective, universal, and impersonal nature which is identical in all individuals | 個人をこえて、すべての人に等しくある、もう一つの心の仕組みがある。 | [Wikipedia「Collective unconscious」](https://en.wikipedia.org/wiki/Collective_unconscious) |
+| 95-16 | 杉浦康平『多主語的なアジア』（生命記憶／『多主語的なアジア』（2010年、工作舎）章題） | （日本語） | 生命記憶を形にする。 | [工作舎『多主語的なアジア』の紹介](https://www.kousakusha.co.jp/DTL/sugiurakotoba1.html) |
+| 95-17 | ハンナ・アーレント『人間の条件』（複数性／The Human Condition (1958), §1） | Plurality is the condition of human action | 複数であることが、人の行いの条件である。みな同じ人間でありながら、誰一人として同じではないからだ。 | [バード大学アーレント・センターの記事](https://hac.bard.edu/amor-mundi/thinking-what-we-are-doing-in-the-condition-of-plurality-2016-04-04) |
+| 95-18 | シモーヌ・ド・ボーヴォワール『第二の性』（女になる／Le Deuxième Sexe (1949), II） | On ne naît pas femme : on le devient. | 女に生まれるのではない。女になるのだ。 | [Wikipedia「On ne naît pas femme : on le devient」](https://fr.wikipedia.org/wiki/On_ne_na%C3%AEt_pas_femme_:_on_le_devient) |
+| 95-19 | ジェイン・ジェイコブズ『アメリカ大都市の死と生』（みんなの都市／The Death and Life of Great American Cities (1961)） | only because, and only when, they are created by everybody | 都市がみんなに何かを与えられるのは、みんなの手で作られるとき、そのときだけである。 | [Project for Public Spaces の人物紹介](https://www.pps.org/article/jjacobs-2) |
+| 95-20 | ソシュール『一般言語学講義』（差異／Cours de linguistique générale (1916), II-4） | dans la langue il n’y a que des différences | 言語には、差異しかない。 | [ソシュール『一般言語学講義』（フランス語）](https://fr.wikisource.org/wiki/Cours_de_linguistique_g%C3%A9n%C3%A9rale/Texte_entier) |
+| 95-21 | ゲオルク・ジンメル『橋と扉』（橋と扉／Brücke und Tür (1909)） | der Mensch das verbindende Wesen ist, das immer trennen muss | 人は、つなぐ生き物である。いつも分けずにはいられず、分けなければつなぐことができない。 | [ジンメル『橋と扉』（ドイツ語）](https://socio.ch/sim/verschiedenes/1909/bruecke_tuer.htm) |
+| 95-22 | シモーヌ・ヴェイユ（注意／ジョー・ブスケ宛の手紙、1942年4月13日） | L’attention est la forme la plus rare et la plus pure de la générosité. | 注意を向けることは、寛大さの、もっともまれで、もっとも純粋な形である。 | [手紙のいきさつを調べた記事](https://kfitz.info/la-plus-rare-et-la-plus-pure/) |
+| 95-23 | マイケル・ポランニー『暗黙知の次元』（暗黙知／The Tacit Dimension (1966), p. 4） | we can know more than we can tell | 人は、語れるより多くを知ることができる。 | [Wikipedia「Tacit knowledge」](https://en.wikipedia.org/wiki/Tacit_knowledge) |

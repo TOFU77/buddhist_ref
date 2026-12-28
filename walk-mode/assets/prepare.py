@@ -52,13 +52,13 @@ for f, N in {'tiles_1': ('sand', 'moss', 'pond', 'plank'), 'tiles_2': ('dirt', '
     a = np.array(Image.open(RAW/f'{f}.png').convert('RGB')); c = a.shape[0]//2
     for i, n in enumerate(N):
         if n: t = a[i//2*c+7:(i//2+1)*c-7, i % 2*c+7:(i % 2+1)*c-7]; Image.fromarray(seamless(t) if n in ('sand', 'moss', 'pond', 'dirt', 'grass', 'w_hedge') else t).resize((512, 512), Image.LANCZOS).save(OUT/f'{n}.webp', quality=86, method=4)
-# 気球の画面で使う目印。上の段が街区、下の段が思想で、14個ずつ
-S = np.zeros((192, 96*14, 4), 'uint8')
+# 気球の画面で使う目印。上の段が街区、下の段が思想。街区は14個、思想は15個（最後は「一本の糸」の絵）
+S = np.zeros((192, 96*15, 4), 'uint8')
 for r, f in enumerate(('icon_cat', 'icon_school')):
     a = np.array(Image.open(RAW/f'{f}.png').convert('RGBA')); a[a[..., 3] < 200] = 0; op = a[..., 3] > 0; h, w = op.shape; Y = cuts(op, 4, h/4, 1)
-    for i in range(14):
-        X = cuts(op[Y[i//4]:Y[i//4+1]], 4, w/4, 0); c = clean(a[Y[i//4]:Y[i//4+1], X[i % 4]:X[i % 4+1]].copy()); ys, xs = np.where(c[..., 3] > 0); m = Image.fromarray(c[ys.min():ys.max()+1, xs.min():xs.max()+1]); m.thumbnail((92, 92), Image.LANCZOS)
-        S[r*96+(96-m.height)//2:, i*96+(96-m.width)//2:][:m.height, :m.width] = np.array(m)
+    for k in range(14+r):
+        i = 15 if k == 14 else k; X = cuts(op[Y[i//4]:Y[i//4+1]], 4, w/4, 0); c = clean(a[Y[i//4]:Y[i//4+1], X[i % 4]:X[i % 4+1]].copy()); ys, xs = np.where(c[..., 3] > 0); m = Image.fromarray(c[ys.min():ys.max()+1, xs.min():xs.max()+1]); m.thumbnail((92, 92), Image.LANCZOS)
+        S[r*96+(96-m.height)//2:, k*96+(96-m.width)//2:][:m.height, :m.width] = np.array(m)
 Image.fromarray(S).save(OUT/'icons.webp', quality=90, method=4)
 Image.open(RAW/'sky_mountain.png').convert('RGB').save(OUT/'sky_mountain.webp', quality=88, method=4)
 json.dump(M, open(OUT/'sprites.json', 'w'), separators=(',', ':'))

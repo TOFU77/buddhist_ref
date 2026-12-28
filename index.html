@@ -86,6 +86,18 @@ body {
 }
 #btn-history:hover { background: var(--surface2); }
 
+/* 散策モードの入口（上の帯の右端） */
+#walk-entry {
+  display: flex; align-items: center; gap: 7px; flex-shrink: 0;
+  min-height: 36px; padding: 3px 12px 3px 6px;
+  background: var(--surface2); border: 1px solid var(--accent); border-radius: 8px;
+  color: var(--accent); font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap;
+}
+#walk-entry span { margin-left: -7px; }
+#walk-entry:hover { background: var(--border); }
+#walk-entry:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#walk-entry img { width: 28px; height: 28px; }
+
 /* ── SCREENS ── */
 .screen { display: none; flex: 1; overflow: hidden; flex-direction: column; }
 .screen.active { display: flex; }
@@ -115,20 +127,6 @@ body {
 #home-title p {
   font-size: 11px; color: var(--text3); margin-top: 4px;
 }
-
-/* 散策モードの入口 */
-#walk-entry {
-  display: flex; align-items: center; gap: 12px;
-  width: 100%; max-width: 420px; min-height: 60px;
-  margin-bottom: 14px; padding: 8px 14px;
-  background: var(--surface2); border: 1px solid var(--accent); border-radius: 12px;
-  color: var(--text); text-decoration: none; flex-shrink: 0;
-}
-#walk-entry:hover { background: var(--border); }
-#walk-entry:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-#walk-entry img { width: 40px; height: 40px; flex-shrink: 0; }
-#walk-entry b { display: block; font-size: 15px; color: var(--accent); }
-#walk-entry small { display: block; font-size: 12px; line-height: 1.5; }
 
 /* bubble scroll area */
 #bubble-scroll {
@@ -249,6 +247,8 @@ body {
   flex-direction: column;
   overflow-y: auto;
 }
+#screen-detail::-webkit-scrollbar { width: 4px; }
+#screen-detail::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 #detail-body {
   padding: 20px 20px;
   max-width: 680px;
@@ -295,6 +295,17 @@ body {
   padding: 3px 10px;
   margin-bottom: 18px;
 }
+.detail-notes { margin: 0 0 18px; font-size: 14px; line-height: 1.85; color: var(--text); }
+.detail-notes h3 { font-size: 13px; font-weight: 700; color: var(--accent); margin: 0 0 4px; }
+.detail-notes p { margin: 0 0 6px; }
+.detail-notes small { display: block; font-size: 12px; line-height: 1.6; color: var(--text2); }
+.detail-notes small a { color: inherit; }
+.detail-scene { margin-bottom: 14px; }
+.detail-notes details { border-top: 1px solid var(--border); padding: 9px 0; }
+.detail-notes details:last-child { border-bottom: 1px solid var(--border); }
+.detail-notes summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--text); }
+.detail-notes details[open] summary { margin-bottom: 6px; }
+.detail-notes .wiki-link-btn { margin-bottom: 6px; }
 .wiki-links {
   display: flex;
   flex-wrap: wrap;
@@ -463,6 +474,8 @@ body {
   #wiki-panel.wiki-open { transform: translateX(0); display: flex; }
   #history-panel { width: 90vw; }
   #bubble-grid { gap: 6px; }
+  /* 戻るボタンが出ている画面では、題の幅をあける */
+  #btn-back:not([style*="none"]) ~ #walk-entry span { display: none; }
 }
 
 /* ── PC: 3フレーム（カテゴリ｜句の一覧｜詳細＋Wikipedia） ── */
@@ -520,6 +533,7 @@ body {
       <button id="btn-back" onclick="goBack()" style="display:none">← 戻る</button>
       <span id="topbar-title">Buddhist Reference</span>
       <button id="btn-history" onclick="toggleHistory()">足跡</button>
+      <a id="walk-entry" href="walk-mode/prototype/" title="句の街を歩いて、言葉に出会う" aria-label="散策モード"><img src="icon-192.png" alt="">散策<span>モード</span></a>
     </div>
 
     <!-- Home -->
@@ -529,10 +543,6 @@ body {
           <h1>Buddhist Reference</h1>
           <p>仏教・世界古典の聖句辞典</p>
         </div>
-        <a id="walk-entry" href="walk-mode/prototype/">
-          <img src="icon-192.png" alt="">
-          <span><b>散策モード</b><small>句の街を歩いて、言葉に出会う</small></span>
-        </a>
         <div id="bubble-scroll">
           <div id="bubble-grid"></div>
         </div>
@@ -626,6 +636,7 @@ body {
 <script src="db_92.js"></script>
 <script src="db_93.js"></script>
 <script src="db_94.js"></script>
+<script src="db_95.js"></script>
 
 <script>
 // ── DATA ──────────────────────────────────────────────────────────────────
@@ -633,7 +644,7 @@ const ALL_DBS = [
   window.DB_81, window.DB_82, window.DB_83, window.DB_84,
   window.DB_85, window.DB_86, window.DB_87, window.DB_88,
   window.DB_89, window.DB_90, window.DB_91, window.DB_92,
-  window.DB_93, window.DB_94
+  window.DB_93, window.DB_94, window.DB_95
 ];
 
 const CATEGORIES = [
@@ -794,17 +805,85 @@ function showDetail(entryId) {
     `<div class="detail-chapter">${escHTML(entry.章句)}</div>` +
     (entry.原文 ? `<div class="detail-original">${escHTML(entry.原文)}</div>` : '') +
     `<div class="detail-translation">${escHTML(entry.訳文)}</div>` +
-    `<div class="detail-translation-note">AIによる意訳</div>` +
+    `<div class="detail-translation-note">${entry.日本語 ? '著者の日本語のまま' : 'AIによる意訳'}</div>` +
     `<div class="detail-theme">${escHTML(entry.主題)}</div>` +
+    `<div id="detail-notes" class="detail-notes" hidden></div>` +
     `<div style="font-size:11px;color:var(--text3);margin-bottom:8px;">Wikipedia で調べる：</div>` +
     `<div class="wiki-links">${linksHtml}</div>`;
   document.getElementById('screen-detail').scrollTop = 0;
   showScreen('detail');
+  showNotes(entry, db);
+}
+
+// ── 場面と解説 ────────────────────────────────────────────────────────────
+// 散策モードと同じデータを使う。読めないとき（ファイルを直接開いたときなど）は、欄を出さない
+let notesData = null;
+const summaryCache = new Map();
+function loadNotes() {
+  const get = name => fetch('walk-mode/' + name).then(r => { if (!r.ok) throw new Error(name); return r.json(); });
+  if (!notesData) {
+    notesData = Promise.all([get('context.json'), get('wiki.json')]);
+    notesData.catch(() => { notesData = null; });
+  }
+  return notesData;
+}
+
+async function showNotes(entry, db) {
+  let scenes, wiki;
+  try { [scenes, wiki] = await loadNotes(); } catch (e) { return; }
+  const box = document.getElementById('detail-notes');
+  if (!box || currentEntryId !== entry.id) return;
+  const scene = scenes[entry.id];
+  if (scene) {
+    const src = scene.source;
+    const read = src.by || (/wiki(pedia|quote)/.test(src.url) ? '解説' : /英訳/.test(src.text) ? '英訳' : '原典');
+    box.insertAdjacentHTML('beforeend',
+      `<div class="detail-scene"><h3>この言葉の場面</h3><p>${escHTML(scene.context)}</p>` +
+      `<small>AIが${read}を読んで書いたものです。<br>出典: <a href="${escHTML(src.url)}" target="_blank" rel="noopener">${escHTML(src.text)}</a></small></div>`);
+  }
+  const book = entry.典籍.replace(/（.*?）/g, '').replace(/[0-9０-９].*$/, '');
+  const items = [[book, wiki.books[book]]];
+  entry.主題.split('・').forEach(t =>
+    items.push([t, wiki.themes[`${Number(db.section) - 81}:${t}`] ?? wiki.themes[t]]));
+  items.filter(([, title]) => title).slice(0, 4).forEach(([name, title], i) => {
+    const d = document.createElement('details');
+    d.innerHTML = `<summary>${escHTML(name)}とは</summary><div></div>`;
+    d.addEventListener('toggle', () => { if (d.open) fillSummary(d.lastElementChild, name, title); });
+    box.append(d);
+    d.open = i === 0;
+  });
+  box.hidden = !box.childElementCount;
+}
+
+async function fillSummary(el, name, title) {
+  if (el.dataset.done) return;
+  el.dataset.done = '1';
+  el.innerHTML = '<p>読み込んでいます。</p>';
+  let text = summaryCache.get(title);
+  if (!text) {
+    try {
+      const res = await fetch('https://ja.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_')));
+      text = res.ok ? ((await res.json()).extract || '').trim() : '';
+    } catch (e) { text = ''; }
+    if (text.length > 260) {
+      const end = text.lastIndexOf('。', 260);
+      text = end > 70 ? text.slice(0, end + 1) : text.slice(0, 250) + '…';
+    }
+    if (text) summaryCache.set(title, text);
+  }
+  if (!text) delete el.dataset.done;
+  el.innerHTML = `<p>${text ? escHTML(text) : 'いまは解説を読み込めません。'}</p>` +
+    `<button class="wiki-link-btn">「${escHTML(title)}」の続きを読む</button>` +
+    (text ? '<small>冒頭の文章: Wikipedia（CC BY-SA 4.0）</small>' : '');
+  el.querySelector('button').onclick = () => openWiki(title);
 }
 
 function buildKeywords(entry) {
   const kws = new Set();
-  if (entry.典籍) kws.add(entry.典籍.split('『')[0].split('・')[0].trim());
+  if (entry.典籍) {
+    const name = entry.典籍.split('『')[0].trim();
+    kws.add(/^[ァ-ヶー・]+$/.test(name) ? name : name.split('・')[0].trim());   // 片仮名の人名は区切らない
+  }
   if (entry.章句) {
     const m = entry.章句.replace(/[0-9:・．\-:]/g, '').trim();
     if (m.length >= 2) kws.add(m);
@@ -814,7 +893,7 @@ function buildKeywords(entry) {
   }
   if (entry.出典ID) {
     const base = entry.出典ID.replace(/[0-9:\- ]/g,'').trim();
-    if (base.length >= 2) kws.add(base.split(' ')[0]);
+    if (base.length >= 2 && base.length <= 12 && !/[『（、§]/.test(base)) kws.add(base.split(' ')[0]);
   }
   return [...kws].slice(0, 6);
 }

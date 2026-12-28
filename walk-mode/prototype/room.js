@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 const R=2.4,HI=2.9,EYE=1.42,TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>a-TAU*Math.round(a/TAU);
 // 宗派ごとの床と腰壁、句の全文を掛ける枠（verse の番号）
-const FLOOR=['r_wood','r_mat','r_mat','r_mat','r_wood','r_mat','r_brick','r_brick','r_brick','r_mat','r_wood','r_blue','r_brick','r_wood'],DADO=['w_board','w_timber','w_timber','w_timber','w_board','w_board','w_stone','r_blue','w_timber','w_board','w_board','w_stone','w_brick','w_stone'];
-const STAND=[[11,3],[14,15],[11,2]],SIDE=[[7,13],[8,12],[5,12],[9,2],[7,12],[9,13],[4,13],[7,12],[8,13],[5,2],[9,12],[4,2],[4,15],[7,15]];
+const FLOOR=['r_wood','r_mat','r_mat','r_mat','r_wood','r_mat','r_brick','r_brick','r_brick','r_mat','r_wood','r_blue','r_brick','r_wood','r_blue'],DADO=['w_board','w_timber','w_timber','w_timber','w_board','w_board','w_stone','r_blue','w_timber','w_board','w_board','w_stone','w_brick','w_stone','w_timber'];
+const STAND=[[11,3],[14,15],[11,2]],SIDE=[[7,13],[8,12],[5,12],[9,2],[7,12],[9,13],[4,13],[7,12],[8,13],[5,2],[9,12],[4,2],[4,15],[7,15],[5,15]];
 
 export function createRoom({el,canvas,tex,sprites:SP,image,font,ink,rim,dog,entries,word,wiki,book,context,go,leave,view}){
  const scene=new THREE.Scene(),keep=new Map(),once=(k,f)=>{if(!keep.has(k))keep.set(k,f());return keep.get(k)},$=i=>document.getElementById(i),info=$('info'),bar=$('roombar');
@@ -28,11 +28,11 @@ export function createRoom({el,canvas,tex,sprites:SP,image,font,ink,rim,dog,entr
   for(let i=0;i<4;i++){const a=i*Math.PI/2,x=-Math.sin(a)*R,z=-Math.cos(a)*R,D=.82,t=i%2?'#dfe4d6':'#f4f5ea';plane(R*2,HI-D,once('w'+i%2,()=>tile('w_white',3,1.3,t)),x,D+(HI-D)/2,z,a);plane(R*2,D,once(DADO[k]+i%2,()=>tile(DADO[k],3,.5,t)),x*.998,D/2,z*.998,a);plane(R*2,.06,once('rail',()=>mat({color:'#734534'})),x*.995,D,z*.995,a);plane(R*2,.1,once('rail'),x*.995,HI-.05,z*.995,a)}
   // 奥: 句の全文
   const vi=k?k+1:0,vn=vi<8?'verse_1':'verse_2',v=SP[vn][vi%8],U=2,c=canvas(v.w*U,v.h*U,(g,w,h)=>{g.drawImage(image(vn),v.x,v.y,v.w,v.h,0,0,w,h);const[a,b,p,q]=v.sign.map(n=>n*U);g.fillStyle=ink;column(g,e.訳文,a+16,b+26,p-32,q-52,84)}),VH=2.45,scroll=stand(fresh(c),VH*v.w/v.h,VH,0,.3,-R+.12);
-  add([scroll],'言葉',()=>panel(e.訳文,[el('p',{className:'src',textContent:`${e.典籍}　${e.章句}`}),...e.原文?[el('p',{className:'org',textContent:e.原文})]:[],el('small',{textContent:`${e.出典ID?'出典: '+e.出典ID+'　':''}訳文はAIによる意訳です。`})],1));
+  add([scroll],'言葉',()=>panel(e.訳文,[el('p',{className:'src',textContent:`${e.典籍}　${e.章句}`}),...e.原文?[el('p',{className:'org',textContent:e.原文})]:[],el('small',{textContent:`${e.出典ID?'出典: '+e.出典ID+'　':''}${e.日本語?'著者の日本語のまま載せています。':'訳文はAIによる意訳です。'}`})],1));
   shade(-1.2,-1.75,.42);thing(14,.72,-1.2,0,-1.75);thing(SIDE[k][0],.42,-1.17,.68,-1.7);shade(1.45,-1.8,.3);thing(SIDE[k][1]===15?13:SIDE[k][1],.85,1.45,0,-1.8);
   // 左: 典籍
   shade(-1.75,0,.55);const desk=thing(6,.72,-1.75,0,0),open=thing(1,.42,-1.66,.55,0),bn=e.典籍.replace(/（.*?）/g,'').replace(/[0-9０-９].*$/,''),lb=plaque(bn,-2.1,1.45,0,k);
-  const cx=context(s.id);add([open,desk,lb],cx?'場面と典籍':'典籍',()=>article(bn,book(e),cx?[el('h3',{textContent:'この言葉の場面'}),el('p',{className:'ctx',textContent:cx.context}),el('small',{},`AIが${/wikipedia/.test(cx.source.url)?'解説':'原典'}を読んで書いたものです。`,el('a',{href:cx.source.url,target:'_blank',rel:'noopener',textContent:'出典: '+cx.source.text})),el('h3',{textContent:bn+'について'})]:[]));
+  const cx=context(s.id);add([open,desk,lb],cx?'場面と典籍':'典籍',()=>article(bn,book(e),cx?[el('h3',{textContent:'この言葉の場面'}),el('p',{className:'ctx',textContent:cx.context}),el('small',{},`AIが${cx.source.by||/wiki(pedia|quote)/.test(cx.source.url)?'解説':/英訳/.test(cx.source.text)?'英訳':'原典'}を読んで書いたものです。`,el('a',{href:cx.source.url,target:'_blank',rel:'noopener',textContent:'出典: '+cx.source.text})),el('h3',{textContent:bn+'について'})]:[]));
   // 右: 概念
   const T=e.主題.split('・').map(t=>[t,wiki(k,t)]).filter(q=>q[1]).slice(0,3);T.forEach(([t,w],i)=>{const a=(i-(T.length-1)/2)*.72,x=Math.cos(a)*1.85,z=Math.sin(a)*1.85,[b,o]=STAND[i];shade(x,z,.36);const p=thing(b,b===14?.7:.55,x,0,z),q=thing(o,.46,x*.97,b===14?.66:.5,z*.97),l=plaque(t,x*1.12,1.45,z*1.12,k);add([q,p,l],t,()=>article(t,w))});
   // うしろ: 本棚と出口

@@ -1,4 +1,4 @@
-// 句の街。14の街区と477軒を歩き、横目に入る言葉に出会う
+// 句の街。14の街区と500軒を歩き、横目に入る言葉に出会う
 import * as THREE from 'three';
 import {sides} from './thick.js';
 import {PROP,recall} from './talk.js';
@@ -20,7 +20,7 @@ const ART=['facade_1','facade_2','facade_3','facade_4','back','landmarks','props
 // 看板の字は絵に描くので、書体を読み終えてから始める（読めなければ端末の明朝体で進む）
 await Promise.race([Promise.allSettled([400,700].map(w=>document.fonts.load(`${w} 20px "Machi Mincho"`,'句'))),new Promise(r=>setTimeout(r,8000))]);
 const [LAY,KAKE,SP,...im]=await Promise.all([json('../layout/town-layout.json'),json('../kakeku.json'),json('../assets/ready/sprites.json'),...ART.map(async n=>{const i=new Image();i.src=`../assets/ready/${n}.webp`;await i.decode();return i})]);
-const IMG=Object.fromEntries(ART.map((n,i)=>[n,im[i]])),ENT={};for(let d=81;d<=94;d++)for(const e of window['DB_'+d].entries)ENT[e.id]={...e,s:d-81};
+const IMG=Object.fromEntries(ART.map((n,i)=>[n,im[i]])),ENT={};for(let d=81;d<=95;d++)for(const e of window['DB_'+d].entries)ENT[e.id]={...e,s:d-81};
 // ---- 地図。道の種類と、街区の並び（山門から時計回り）
 const PATHS=LAY.paths,path=new Map(PATHS.map(([x,y,k])=>[key(x,y),k])),shops=LAY.shops.map(([x,y,f,id,z],i)=>{const e=ENT[id];return{i,x,y,f,id,e,z,k:KAKE[id].掛け句,bx:x+DIR[f][0]*.46,by:y+DIR[f][1]*.46,s:e.s}}),shopAt=new Set(shops.map(s=>key(s.x,s.y)));
 const RING=[...LAY.districts.filter(d=>d.dir>0).sort((a,b)=>a.x-b.x),...LAY.districts.filter(d=>d.dir<0).sort((a,b)=>b.x-a.x)],nick=d=>d.name.split('・')[0],[EASTX]=LAY.size.map(v=>v-1);
@@ -29,8 +29,8 @@ const UP=[],LO=[];for(const[x,y,k]of PATHS)if(k==='prom'&&x>0&&x<EASTX){if(y>0)U
 const inPond=(x,y)=>x>0&&x<EASTX&&y<UP[x]&&y>LO[x],isBridge=(x,y)=>{const k=path.get(key(x,y));return inPond(x,y)&&(k==='bridge'||k==='pocket')},free=(x,y)=>!path.has(key(x,y))&&!shopAt.has(key(x,y)),water=(x,y)=>inPond(x,y)&&free(x,y);
 // 階段、気球、東屋の立つ場所は歩けない
 const FAR=d=>d.y-d.dir*2,[IX,IY]=LAY.island,STAIR=RING.filter(d=>d.role==='階段'||d.role==='気球');const land=new Map(path);for(const d of STAIR)path.delete(key(d.plaza,FAR(d)));for(const x of[IX+2,IX+3])for(const y of[IY+1,IY+2])path.delete(key(x,y));
-const FAC=[['facade_1',0],['facade_1',2],['facade_2',0],['facade_2',1],['facade_2',2],['facade_2',3],['facade_3',0],['facade_3',1],['facade_3',2],['facade_3',3],['facade_4',0],['facade_4',1],['facade_4',2],['facade_4',3]];
-const WALL=['w_brick','w_timber','w_timber','w_timber','w_stone','w_white','w_stone','w_white','w_timber','w_board','w_board','w_white','w_brick','w_stone'],BACK=[0,2,1,1,2,3,2,1,1,3,3,2,0,2];
+const FAC=[['facade_1',0],['facade_1',2],['facade_2',0],['facade_2',1],['facade_2',2],['facade_2',3],['facade_3',0],['facade_3',1],['facade_3',2],['facade_3',3],['facade_4',0],['facade_4',1],['facade_4',2],['facade_4',3],['facade_1',3]];
+const WALL=['w_brick','w_timber','w_timber','w_timber','w_stone','w_white','w_stone','w_white','w_timber','w_board','w_board','w_white','w_brick','w_stone','w_white'],BACK=[0,2,1,1,2,3,2,1,1,3,3,2,0,2,3];
 const facOf=s=>s.s<2?['facade_1',s.s*2+s.i%2]:FAC[s.s];
 // ---- 描画の土台
 const view=$('view'),R=new THREE.WebGLRenderer({antialias:true}),cv=R.domElement;view.prepend(cv);
@@ -68,9 +68,9 @@ solid.push(...many(s=>WALL[s.s],()=>box,k=>basic({map:T(k),color:'#e3e6da'}),s=>
 many(()=>0,()=>roof,()=>basic({map:T('w_tile'),side:THREE.DoubleSide,color:'#dfe6df'}),s=>[...front(s,-.34),.74]);
 many(s=>BACK[s.s],b=>{const e=SP.back[b],h=FW*e.h/e.w;return new THREE.PlaneGeometry(FW,h).translate(0,h/2,0)},b=>basic({map:tex(cut('back',b,480)),alphaTest:.5}),s=>[...front(s,-.69),0,Math.PI]);
 // ---- 掛け句。店の正面の看板に、横書きの1行で掲げる
-function short(e){if(e.s===7)return'コーラン';if(e.s===8)return'ギーター';const q=e.典籍.replace(/（.*?）/g,''),m=q.match(/『(.+?)』/);return(m?m[1]:q).replace(/[・0-9０-９:：].*$/,'').trim()||q}
+function short(e){if(e.s===7)return'コーラン';if(e.s===8)return'ギーター';if(e.s===14){const n=e.典籍.split('『')[0];return n.length>8?n.split('・').pop():n}const q=e.典籍.replace(/（.*?）/g,''),m=q.match(/『(.+?)』/);return(m?m[1]:q).replace(/[・0-9０-９:：].*$/,'').trim()||q}
 // 宗派ごとの縁の色（claude-monet-12 から2色ずつ）
-const RIM=[['#76834a','#c49853'],['#9e703c','#be9c79'],['#30717c','#c49853'],['#734534','#be9c79'],['#9c4941','#c49853'],['#3d534f','#be9c79'],['#46929e','#be9c79'],['#30717c','#6db7cd'],['#9e703c','#c49853'],['#536c45','#76834a'],['#536c45','#6db7cd'],['#3d534f','#46929e'],['#734534','#9c4941'],['#9c4941','#46929e']];
+const RIM=[['#76834a','#c49853'],['#9e703c','#be9c79'],['#30717c','#c49853'],['#734534','#be9c79'],['#9c4941','#c49853'],['#3d534f','#be9c79'],['#46929e','#be9c79'],['#30717c','#6db7cd'],['#9e703c','#c49853'],['#536c45','#76834a'],['#536c45','#6db7cd'],['#3d534f','#46929e'],['#734534','#9c4941'],['#9c4941','#46929e'],['#3d534f','#6db7cd']];
 const panel=(g,w,h,c,u)=>{[[INK,0],[c[0],u],[c[1],u*3.4],['#bed2b3',u*4.6]].forEach(([q,d])=>{g.fillStyle=q;g.fillRect(d,d,w-2*d,h-2*d)});g.fillStyle=INK;g.textAlign='center';g.textBaseline='middle'};
 const edge=c=>once('edge'+c,()=>basic({color:c})),slab=(w,h,d,map,s,back)=>new THREE.Mesh(once('g'+w,()=>{const g=new THREE.BoxGeometry(w,h,d);g.clearGroups();g.addGroup(0,24,0);g.addGroup(24,back?12:6,1);return g}),[edge(RIM[s.s][0]),basic({map})]);
 const BH=.14;let boards=[];

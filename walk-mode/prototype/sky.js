@@ -1,6 +1,6 @@
 // 気球。上空から街区と思想の2つの条件で店を探し、選んだ店の前に降りる
 import * as THREE from 'three';
-const SCH=['初期仏教','北伝初期','大乗共通','大乗高僧','密教','禅','新約聖書','コーラン','ギーター','論語・孟子ほか','老子・荘子ほか','西洋古典','西洋近代','西洋異端'];
+const SCH=['初期仏教','北伝初期','大乗共通','大乗高僧','密教','禅','新約聖書','コーラン','ギーター','論語・孟子ほか','老子・荘子ほか','西洋古典','西洋近代','西洋異端','現代の思想'];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export function createSky({shops,ring,dir,town,cam,view,me,el,tex,canvas,cut,icons,font,ink,calm,word,work,dog,dogMat,onLand,onHome}){
 const box=document.getElementById('fly'),basic=o=>new THREE.MeshBasicMaterial(o),xs=shops.map(s=>s.x),ys=shops.map(s=>s.y),lim=[Math.min(...xs)-4,Math.max(...xs)+4,Math.min(...ys)-8,Math.max(...ys)+3];
@@ -68,7 +68,7 @@ function drag(x0,y0,x1,y1){if(f?.phase!=='fly')return;const a=ground(x0,y0),b=gr
 function act(){if(f?.phase!=='fly')return;if(pick){land(pick);return}const[a,b]=fwd(),x=me.x+a*f.want*.8,y=me.y+b*f.want*.8,l=lit.length?lit:shops;choose(l.reduce((p,s)=>Math.hypot(s.x-x,s.y-y)<Math.hypot(p.x-x,p.y-y)?s:p))}
 function back(){if(f?.phase!=='fly')return;if(pick)clear();else if(cat!==null||sch!==null)find(null,null);else home()}
 // 街区と思想を、選べるものだけ順に送る
-function next(which){if(f?.phase!=='fly')return;const c=which?sch:cat;for(let i=(c===null?-1:c)+1;i<14;i++)if(match(which?cat:i,which?i:sch).length){which?find(cat,i):find(i,sch);return}which?find(cat,null):find(null,sch)}
+function next(which){if(f?.phase!=='fly')return;const c=which?sch:cat;for(let i=(c===null?-1:c)+1;i<(which?SCH:CN).length;i++)if(match(which?cat:i,which?i:sch).length){which?find(cat,i):find(i,sch);return}which?find(cat,null):find(null,sch)}
 function step(dt,t,i){const go=Math.abs(i.f)>.05||Math.abs(i.s)>.05;let[a,b]=fwd();
  if(f.phase==='fly'){if(Math.abs(i.t)>.05)f.north=false;if(Math.abs(i.p)>.05)f.level=false;if(f.level)me.pitch*=1-Math.min(1,dt*3);me.yaw-=i.t*dt*1.4;me.pitch=clamp(me.pitch+i.p*dt*.8,-.5,.6);if(go){f.goal=null;const w=8;f.v[0]+=((a*i.f+b*i.s)*w-f.v[0])*Math.min(1,dt*3);f.v[1]+=((b*i.f-a*i.s)*w-f.v[1])*Math.min(1,dt*3)}}
  // 乗ったら北を上にそろえ、降りるときは店の向きに合わせる
