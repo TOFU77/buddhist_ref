@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Buddhist Reference</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root {
   --bg: #1a1410;
@@ -112,16 +115,20 @@ body {
 #home-title p {
   font-size: 11px; color: var(--text3); margin-top: 4px;
 }
-#credits {
-  margin-top: auto;
-  padding-top: 20px;
-  text-align: center;
-  font-size: 10px;
-  color: var(--text3);
-  line-height: 1.8;
-  width: 100%;
+
+/* 散策モードの入口 */
+#walk-entry {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; max-width: 420px; min-height: 60px;
+  margin-bottom: 14px; padding: 8px 14px;
+  background: var(--surface2); border: 1px solid var(--accent); border-radius: 12px;
+  color: var(--text); text-decoration: none; flex-shrink: 0;
 }
-#credits a { color: var(--text3); text-decoration: underline; }
+#walk-entry:hover { background: var(--border); }
+#walk-entry:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#walk-entry img { width: 40px; height: 40px; flex-shrink: 0; }
+#walk-entry b { display: block; font-size: 15px; color: var(--accent); }
+#walk-entry small { display: block; font-size: 12px; line-height: 1.5; }
 
 /* bubble scroll area */
 #bubble-scroll {
@@ -272,6 +279,11 @@ body {
   font-size: 15px;
   color: var(--text);
   line-height: 1.9;
+  margin-bottom: 4px;
+}
+.detail-translation-note {
+  font-size: 11px;
+  color: var(--text2);
   margin-bottom: 14px;
 }
 .detail-theme {
@@ -453,6 +465,44 @@ body {
   #bubble-grid { gap: 6px; }
 }
 
+/* ── PC: 3フレーム（カテゴリ｜句の一覧｜詳細＋Wikipedia） ── */
+@media (min-width: 1000px) {
+  #app {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-rows: auto fit-content(45%) minmax(0, 1fr);
+  }
+  #main-area { display: contents; }
+  #topbar { grid-column: 1 / -1; grid-row: 1; }
+  #btn-back, #home-right { display: none; }
+
+  /* 画面の切り替えはせず、3つとも常に表示する */
+  #screen-home, #screen-list, #screen-detail {
+    display: flex; min-width: 0; min-height: 0;
+  }
+  #screen-home   { grid-column: 1; grid-row: 2 / -1; border-right: 1px solid var(--border); }
+  #screen-list   { grid-column: 2; grid-row: 2 / -1; border-right: 1px solid var(--border); }
+  #screen-detail { grid-column: 3; grid-row: 2 / -1; }
+  #app.wiki-on #screen-detail { grid-row: 2; }
+  #wiki-panel {
+    grid-column: 3; grid-row: 3; min-width: 0; min-height: 0;
+    border-left: none; border-top: 1px solid var(--wiki-border);
+  }
+
+  #home-left { width: 100%; border-right: none; padding: 16px 8px; }
+  #bubble-scroll { width: 100%; min-height: 200px; padding: 0 4px; }
+  #bubble-grid { gap: 4px; }
+  .bubble { padding: 8px 10px; }
+
+  /* 現在地 */
+  .bubble.selected, .entry-btn.selected {
+    background: var(--surface2); border-color: var(--accent);
+  }
+
+  #list-header:empty::before { content: '← カテゴリを選んでください'; font-size: 13px; color: var(--text3); }
+  #detail-body:empty::before { content: '句を選ぶと、ここに詳細を表示します'; font-size: 13px; color: var(--text3); }
+}
+
 /* ── OVERLAY ── */
 #overlay {
   display: none; position: fixed; inset: 0;
@@ -479,24 +529,24 @@ body {
           <h1>Buddhist Reference</h1>
           <p>仏教・世界古典の聖句辞典</p>
         </div>
+        <a id="walk-entry" href="walk-mode/prototype/">
+          <img src="icon-192.png" alt="">
+          <span><b>散策モード</b><small>句の街を歩いて、言葉に出会う</small></span>
+        </a>
         <div id="bubble-scroll">
           <div id="bubble-grid"></div>
         </div>
         <div id="disclaimer" style="font-size:10px;color:var(--text3);line-height:1.8;padding:10px 14px 6px;border-top:1px solid var(--border);">
-          本アプリは比較研究・個人の思索を目的とした参照ツールであり、特定の宗教の優劣を論じるものではありません。
-        </div>
-        <div id="credits">
-          <div style="margin-bottom:4px;">Based on</div>
-          <a href="https://gemini.google.com/gem/17g6lWfuPXWQSnBp1BL_4uXowsieCaZN9?usp=sharing" target="_blank">Gemini先祖アプリ</a>
-          &nbsp;|&nbsp;
-          <a href="https://chatgpt.com/g/g-68d50a8b33148191a4e6ddb5c5b8facf-olcfo-jiao-jing-dian-can-zhao" target="_blank">ChatGPT先祖アプリ</a>
+          本アプリは比較研究・個人の思索を目的とした参照ツールであり、特定の宗教の優劣を論じるものではありません。<br>
+          日本語の訳文はAIによる意訳で、専門家の確認は受けていません。
         </div>
       </div>
       <div id="home-right">
         カテゴリを選んで<br>教えを探す<br><br>
         <span style="font-size:11px;">← 左のバブルをタップ</span>
         <p style="margin-top:32px;font-size:10px;color:var(--text3);line-height:1.8;max-width:280px;text-align:center;">
-          本アプリは比較研究・個人の思索を目的とした参照ツールであり、<br>特定の宗教の優劣を論じるものではありません。
+          本アプリは比較研究・個人の思索を目的とした参照ツールであり、<br>特定の宗教の優劣を論じるものではありません。<br>
+          日本語の訳文はAIによる意訳で、<br>専門家の確認は受けていません。
         </p>
       </div>
     </div>
@@ -606,6 +656,8 @@ const CATEGORIES = [
 // ── STATE ─────────────────────────────────────────────────────────────────
 let currentScreen = 'home';
 let currentCatIdx = -1;
+let currentEntryId = null;
+const pcLayout = window.matchMedia('(min-width: 1000px)');
 let historyStack = JSON.parse(localStorage.getItem('br_history') || '[]');
 let wikiNavStack = [];
 let wikiNavIdx = -1;
@@ -616,11 +668,32 @@ function showScreen(name) {
   document.getElementById('screen-' + name).classList.add('active');
   currentScreen = name;
   document.getElementById('btn-back').style.display = name === 'home' ? 'none' : '';
+  updateLocation();
 }
 
+// 現在地の表示（上部タイトルと、選択中のカテゴリ・句の強調）
+function updateLocation() {
+  const cat = CATEGORIES[currentCatIdx];
+  const found = currentEntryId && findEntry(currentEntryId);
+  let title = 'Buddhist Reference';
+  if (pcLayout.matches) {
+    if (cat) title = cat.name;
+    if (found) title += ` › ${found.entry.典籍} ${found.entry.章句}`;
+  } else if (currentScreen === 'list') {
+    title = cat.name;
+  } else if (currentScreen === 'detail') {
+    title = found.entry.典籍;
+  }
+  document.getElementById('topbar-title').textContent = title;
+  document.querySelectorAll('.bubble').forEach((el, i) =>
+    el.classList.toggle('selected', i === currentCatIdx));
+  document.querySelectorAll('.entry-btn').forEach(el =>
+    el.classList.toggle('selected', el.dataset.id === currentEntryId));
+}
+pcLayout.addEventListener('change', updateLocation);
+
 function goBack() {
-  if (currentScreen === 'detail') showScreen('list');
-  else { showScreen('home'); }
+  showScreen(currentScreen === 'detail' ? 'list' : 'home');
 }
 
 // ── HOME ──────────────────────────────────────────────────────────────────
@@ -652,7 +725,13 @@ function showList(catIdx) {
   currentCatIdx = catIdx;
   const cat = CATEGORIES[catIdx];
   document.getElementById('list-header').textContent = cat.icon + ' ' + cat.name;
-  document.getElementById('topbar-title').textContent = cat.name;
+
+  // 選択中の句が新しいカテゴリに含まれなければ、選択を解除する
+  const selected = currentEntryId && findEntry(currentEntryId);
+  if (selected && !selected.entry.cats.includes(catIdx)) {
+    currentEntryId = null;
+    document.getElementById('detail-body').innerHTML = '';
+  }
 
   const buddhist = [], other = [];
   ALL_DBS.forEach(db => {
@@ -679,6 +758,7 @@ function renderCol(colId, items) {
   items.forEach(({ entry, db }) => {
     const btn = document.createElement('button');
     btn.className = 'entry-btn';
+    btn.dataset.id = entry.id;
     btn.innerHTML =
       `<div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:${db.color};border-radius:3px 0 0 3px;"></div>` +
       `<div class="entry-title" style="color:${db.color};filter:brightness(1.4);">${escHTML(entry.訳文 || entry.章句)}</div>` +
@@ -702,7 +782,7 @@ function showDetail(entryId) {
   const found = findEntry(entryId);
   if (!found) return;
   const { entry, db } = found;
-  document.getElementById('topbar-title').textContent = entry.典籍;
+  currentEntryId = entryId;
 
   const keywords = buildKeywords(entry);
   const linksHtml = keywords.map(kw =>
@@ -714,9 +794,11 @@ function showDetail(entryId) {
     `<div class="detail-chapter">${escHTML(entry.章句)}</div>` +
     (entry.原文 ? `<div class="detail-original">${escHTML(entry.原文)}</div>` : '') +
     `<div class="detail-translation">${escHTML(entry.訳文)}</div>` +
+    `<div class="detail-translation-note">AIによる意訳</div>` +
     `<div class="detail-theme">${escHTML(entry.主題)}</div>` +
     `<div style="font-size:11px;color:var(--text3);margin-bottom:8px;">Wikipedia で調べる：</div>` +
     `<div class="wiki-links">${linksHtml}</div>`;
+  document.getElementById('screen-detail').scrollTop = 0;
   showScreen('detail');
 }
 
@@ -745,10 +827,12 @@ function openWiki(title) {
 
 function showWikiPanel() {
   document.getElementById('wiki-panel').classList.add('wiki-open');
+  document.getElementById('app').classList.add('wiki-on');
 }
 
 function closeWiki() {
   document.getElementById('wiki-panel').classList.remove('wiki-open');
+  document.getElementById('app').classList.remove('wiki-on');
 }
 
 function wikiSearch() {
@@ -774,7 +858,8 @@ async function searchAndLoad(query) {
   }
 }
 
-async function loadWikiPage(title) {
+// fromNav: ◀▶ での移動時は true（ナビ履歴に積み直さない）
+async function loadWikiPage(title, fromNav = false) {
   setWikiLoading(title + ' を読み込み中…');
   document.getElementById('wiki-current-title').textContent = title;
   document.getElementById('wiki-search-input').value = title;
@@ -784,7 +869,7 @@ async function loadWikiPage(title) {
     if (!res.ok) { await searchAndLoad(title); return; }
     const html = await res.text();
     setWikiContent(cleanWikiHtml(html));
-    pushWikiNav(title);
+    if (!fromNav) pushWikiNav(title);
     addToHistoryStack(title);
   } catch(e) {
     setWikiContent('<div class="wiki-placeholder">読み込みに失敗しました。</div>');
@@ -848,10 +933,10 @@ function pushWikiNav(title) {
   wikiNavIdx = wikiNavStack.length - 1;
 }
 function wikiNavBack() {
-  if (wikiNavIdx > 0) { wikiNavIdx--; loadWikiPage(wikiNavStack[wikiNavIdx]); }
+  if (wikiNavIdx > 0) { wikiNavIdx--; loadWikiPage(wikiNavStack[wikiNavIdx], true); }
 }
 function wikiNavForward() {
-  if (wikiNavIdx < wikiNavStack.length - 1) { wikiNavIdx++; loadWikiPage(wikiNavStack[wikiNavIdx]); }
+  if (wikiNavIdx < wikiNavStack.length - 1) { wikiNavIdx++; loadWikiPage(wikiNavStack[wikiNavIdx], true); }
 }
 
 // ── HISTORY ───────────────────────────────────────────────────────────────
