@@ -15,7 +15,7 @@ export function createPilgrim({el,tex,cut,town,me,view,cam,shops,schools,word,wh
  const bar=document.getElementById('pil'),sheet=document.getElementById('tour'),list=document.getElementById('tours'),ALL=courses(shops),of=new Map(ALL.flatMap(c=>c.l.map(s=>[s,c]))),STAY=7;
  // ---- 牛と、車の縁。車の向き（head）に合わせて置くので、横を向くと画面から外れる
  const G=new THREE.Group();G.visible=false;town.add(G);const art=[0,1,2,3,10,14].map(i=>{const c=cut('ox_cart',i,360);return{m:new THREE.MeshBasicMaterial({map:tex(c),alphaTest:.4,side:THREE.DoubleSide}),r:c.width/c.height}});
- const plane=(i,h,y,z)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(h*art[i].r,h).translate(0,h/2,0),art[i].m);o.position.set(0,y,z);G.add(o);return o},ox=plane(0,.46,0,-1.25),graze=plane(4,.36,0,-1.25),rail=plane(5,.22,.16,-.6);
+ const plane=(i,h,y,z)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(h*art[i].r,h).translate(0,h/2,0),art[i].m);o.position.set(0,y,z);G.add(o);return o},ox=plane(0,.46,0,-1.25),graze=plane(4,.36,0,-1.25),rail=plane(5,.24,.17,-.72);
  const shade=new THREE.Mesh(new THREE.CircleGeometry(.2,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:ink,transparent:true,opacity:.3,depthWrite:false}));shade.position.set(0,.012,-1.25);G.add(shade);
  // ---- 道のり。角は、前後の点の間を取って丸める
  let R=null;const at=(p,d)=>{d=clamp(d,0,p.length-1);const i=Math.min(p.length-2,d|0),f=d-i;return i<0?p[0]:[p[i][0]+(p[i+1][0]-p[i][0])*f,p[i][1]+(p[i+1][1]-p[i][1])*f]},mid=(p,d)=>{const r=Math.min(.42,d,p.length-1-d),a=at(p,d-r),b=at(p,d+r);return[(a[0]+b[0])/2,(a[1]+b[1])/2]};
@@ -29,7 +29,9 @@ export function createPilgrim({el,tex,cut,town,me,view,cam,shops,schools,word,wh
  // ---- 下の帯
  const line=el('p'),b1=el('button',{onclick(){if(R.phase==='stop')next();else{R.hold=!R.hold;draw()}view.focus()}}),b2=el('button',{textContent:'店の中へ',className:'go',onclick(){enter(R.l[R.n])}}),b3=el('button',{textContent:'降りる',onclick(){end('牛車を降りました。ここからは歩いて巡れます。');view.focus()}});bar.append(el('header',{},line,b1,b2,b3));
  function draw(){if(!R)return;const s=R.l[R.n],stop=R.phase==='stop';line.replaceChildren(el('b',{textContent:R.ask?`${R.label}を巡り終えました`:stop?word(s.id):`${R.label}　${R.n+1}／${R.l.length}`}),el('span',{textContent:R.ask?`続きは${R.P[R.i+1].length}軒です。続けますか。`:stop?`${s.e.典籍}　${s.e.章句}　${R.n+1}／${R.l.length}`:`次は「${where(s)}」の街区へ`}));b1.textContent=stop?(R.n+1<R.l.length?'次の店へ':more()?'続きを巡る':'巡礼を終える'):R.hold?'進む':'止まる';b2.hidden=!stop;lens()}
- function lens(){if(!R)return;if(!bar.offsetHeight){cam.clearViewOffset();return}const w=view.clientWidth,h=view.clientHeight;cam.setViewOffset(w,h,0,Math.min(bar.offsetHeight,h*.4)/2-8,w,h)}
+ function lens(){if(!R)return;if(!bar.offsetHeight){cam.clearViewOffset();return}const w=view.clientWidth,h=view.clientHeight;const oy=Math.min(bar.offsetHeight,h*.4)/2-8;cam.setViewOffset(w,h,0,oy,w,h);
+  // 荷台の底を、下の帯の上端にそろえる
+  rail.position.y=clamp(.55-Math.tan(Math.atan((h/2-(h-bar.offsetTop)+10+oy)/(h/2)*Math.tan(cam.fov*Math.PI/360))-.07)*.72,.02,.22)}
  // ---- 行き先を選ぶ
  function menu(){list.replaceChildren(...schools.flatMap((n,k)=>{const l=ALL.filter(c=>c.s===k);return l.length?[el('h3',{textContent:n}),el('div',{className:'row'},...l.flatMap(c=>{const P=parts(c);return P.map((p,i)=>el('button',{onclick:()=>start(c,P,i)},label(c,P,i),el('small',{textContent:` ${p.length}軒`})))}))]:[]}));sheet.hidden=false;sheet.scrollTop=0;sheet.querySelector('button').focus()}
  return{ALL,parts,menu,end,lens,has:s=>of.get(s),on:()=>!!R,state:()=>R,
@@ -52,6 +54,6 @@ export function createPilgrim({el,tex,cut,town,me,view,cam,shops,schools,word,wh
    R.step+=dt*R.v*2.6;const walk=R.v>.15,o=walk?[0,1,2,3][(R.step|0)%4]:0;ox.material=art[o].m;graze.visible=R.phase==='stop'&&R.left<STAY-1;ox.visible=!graze.visible;G.position.set(me.x,calm?0:Math.abs(Math.sin(R.step*1.57))*.006,-me.y);G.rotation.y=R.head;
    // 牛は、これから進む道の上を行く。角では、車より先に曲がる
    {let a=0,r=1.25;if(R.phase==='go'&&R.path&&R.path.length-1-R.d>1.3){const q=mid(R.path,R.d+1.25),x=q[0]-me.x,y=q[1]-me.y;a=clamp(wrap(Math.atan2(-x,y)-R.head),-.95,.95);r=clamp(Math.hypot(x,y),.9,1.25)}const k=Math.min(1,dt*8);R.ox=(R.ox??0)+(a-(R.ox??0))*k;R.or=(R.or??1.25)+(r-(R.or??1.25))*k;for(const o of[ox,graze,shade]){o.position.x=-Math.sin(R.ox)*R.or;o.position.z=-Math.cos(R.ox)*R.or}ox.rotation.y=R.ox*.6}
-   dog.material=dogMat;dog.center.set(.5,.1);dog.scale.set(.15,.15,1);const c=Math.cos(R.head),n=Math.sin(R.head);dog.position.set(me.x-n*.66-c*.12,.25,-me.y-c*.66+n*.12);dog.visible=true;return R.v}};
+   dog.material=dogMat;dog.center.set(.5,.1);dog.scale.set(.16,.16,1);const c=Math.cos(R.head),n=Math.sin(R.head);dog.position.set(me.x-n*.62-c*.1,rail.position.y+.062,-me.y-c*.62+n*.1);dog.visible=true;return R.v}};
  function spotYaw(s){return face(s,1)}
 }
