@@ -1,0 +1,188 @@
+// 句の街。14の街区と477軒を歩き、横目に入る言葉に出会う
+import * as THREE from 'three';
+import {sides} from './thick.js';
+import {PROP,recall} from './talk.js';
+import {createDog,placeDog,stepDog,dogView} from './dog.js';
+const $=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const FONT='"Machi Mincho","Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif',INK='#20302e',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const DIR={N:[0,1],E:[1,0],S:[0,-1],W:[-1,0]},ROT={N:Math.PI,E:Math.PI/2,S:0,W:-Math.PI/2}; // 北は z のマイナス
+const key=(x,y)=>x+','+y,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const canvas=(w,h,f)=>{const c=el('canvas',{width:w,height:h});f?.(c.getContext('2d'),w,h);return c};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+// ---- 歩き方の設定。第1段階で決め直す値
+const OPT={speed:['歩く速さ',[[.6,'ゆっくり（0.6）'],[.8,'計画の値（0.8）'],[1.1,'速め（1.1）'],[1.5,'かなり速い（1.5）']]]};
+const set={speed:.8,...load('ku.set',{})};
+async function main(){
+const json=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()});
+const ART=['facade_1','facade_2','facade_3','facade_4','back','landmarks','props','dog','sand','moss','pond','plank','grass','dirt','w_brick','w_timber','w_white','w_stone','w_tile','w_hedge','w_board','sky_mountain'];
+// 看板の字は絵に描くので、書体を読み終えてから始める（読めなければ端末の明朝体で進む）
+await Promise.race([Promise.allSettled([400,700].map(w=>document.fonts.load(`${w} 20px "Machi Mincho"`,'句'))),new Promise(r=>setTimeout(r,8000))]);
+const [LAY,KAKE,SP,...im]=await Promise.all([json('../layout/town-layout.json'),json('../kakeku.json'),json('../assets/ready/sprites.json'),...ART.map(async n=>{const i=new Image();i.src=`../assets/ready/${n}.webp`;await i.decode();return i})]);
+const IMG=Object.fromEntries(ART.map((n,i)=>[n,im[i]])),ENT={};for(let d=81;d<=94;d++)for(const e of window['DB_'+d].entries)ENT[e.id]={...e,s:d-81};
+// ---- 地図。道の種類と、街区の並び（山門から時計回り）
+const PATHS=LAY.paths,path=new Map(PATHS.map(([x,y,k])=>[key(x,y),k])),shops=LAY.shops.map(([x,y,f,id,z],i)=>{const e=ENT[id];return{i,x,y,f,id,e,z,k:KAKE[id].掛け句,bx:x+DIR[f][0]*.46,by:y+DIR[f][1]*.46,s:e.s}}),shopAt=new Set(shops.map(s=>key(s.x,s.y)));
+const RING=[...LAY.districts.filter(d=>d.dir>0).sort((a,b)=>a.x-b.x),...LAY.districts.filter(d=>d.dir<0).sort((a,b)=>b.x-a.x)],nick=d=>d.name.split('・')[0],[EASTX]=LAY.size.map(v=>v-1);
+// 池は、経の道の輪の内側
+const UP=[],LO=[];for(const[x,y,k]of PATHS)if(k==='prom'&&x>0&&x<EASTX){if(y>0)UP[x]=Math.min(UP[x]??99,y);else LO[x]=Math.max(LO[x]??-99,y)}
+const inPond=(x,y)=>x>0&&x<EASTX&&y<UP[x]&&y>LO[x],isBridge=(x,y)=>{const k=path.get(key(x,y));return inPond(x,y)&&(k==='bridge'||k==='pocket')},free=(x,y)=>!path.has(key(x,y))&&!shopAt.has(key(x,y)),water=(x,y)=>inPond(x,y)&&free(x,y);
+// 階段と東屋の立つ場所は歩けない
+const FAR=d=>d.y-d.dir*2,[IX,IY]=LAY.island,STAIR=RING.filter(d=>d.role==='階段');const land=new Map(path);for(const d of STAIR)path.delete(key(d.plaza,FAR(d)));for(const x of[IX+2,IX+3])for(const y of[IY+1,IY+2])path.delete(key(x,y));
+const FAC=[['facade_1',0],['facade_1',2],['facade_2',0],['facade_2',1],['facade_2',2],['facade_2',3],['facade_3',0],['facade_3',1],['facade_3',2],['facade_3',3],['facade_4',0],['facade_4',1],['facade_4',2],['facade_4',3]];
+const WALL=['w_brick','w_timber','w_timber','w_timber','w_stone','w_white','w_stone','w_white','w_timber','w_board','w_board','w_white','w_brick','w_stone'],BACK=[0,2,1,1,2,3,2,1,1,3,3,2,0,2];
+const facOf=s=>s.s<2?['facade_1',s.s*2+s.i%2]:FAC[s.s];
+// ---- 描画の土台
+const view=$('view'),R=new THREE.WebGLRenderer({antialias:true}),cv=R.domElement;view.prepend(cv);
+const town=new THREE.Scene(),cam=new THREE.PerspectiveCamera(62,1,.04,140);cam.rotation.order='YXZ';town.background=new THREE.Color('#bed2b3');town.fog=new THREE.Fog('#bcd3c0',8,72);
+const tex=(c,rep)=>{const t=new THREE.Texture(c);t.needsUpdate=true;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t},basic=o=>new THREE.MeshBasicMaterial(o);
+const T=n=>TT[n]??=tex(IMG[n],1),TT={};
+const cut=(n,i,max=600)=>{const e=SP[n][i],k=Math.min(1,max/Math.max(e.w,e.h));return canvas(Math.round(e.w*k),Math.round(e.h*k),(g,w,h)=>{g.imageSmoothingQuality='high';g.drawImage(IMG[n],e.x,e.y,e.w,e.h,0,0,w,h)})};
+let sky;// 遠景。歩く人についてくる。水平線は絵の下から19％にある
+{const t=tex(IMG.sky_mountain,1);t.repeat.set(-2,1);const m=new THREE.Mesh(new THREE.CylinderGeometry(62,62,130,48,1,true),basic({map:t,side:THREE.BackSide,fog:false,depthWrite:false}));sky=m;m.frustumCulled=false;m.renderOrder=-2;m.position.y=65-130*.19+.4;town.add(m)}
+const floor=(l,n,h,color='#fff',ts=1.7)=>{const p=[],uv=[],ix=[];l.forEach(([x,y,w=1,d=1],i)=>{for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const X=x+a*w/2,Y=y+b*d/2;p.push(X,h,-Y);uv.push(X/ts,Y/ts)}ix.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3)});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);const m=new THREE.Mesh(g,basic({map:T(n),color}));m.frustumCulled=false;town.add(m)};
+// 横に続くマスを1枚にまとめる
+const runs=l=>{const o=[];for(const[x,y]of[...l].sort((a,b)=>a[1]-b[1]||a[0]-b[0])){const q=o[o.length-1];if(q&&q.y===y&&q.x+q.n===x)q.n++;else o.push({x,y,n:1})}return o.map(q=>[q.x+(q.n-1)/2,q.y,q.n,1])};
+const kinds=(k,t=()=>true)=>runs([...land].map(([c,v])=>[...c.split(',').map(Number),v]).filter(p=>k.includes(p[2])&&t(p[0],p[1]))),WATER=-.07,ground=[],pond=[];
+for(let y=-40;y<=42;y++)for(let x=-20;x<=EASTX+20;x++)(inPond(x,y)?pond:ground).push([x,y]);
+floor(runs(ground),'grass',0,'#e6eede');floor([[42,82,300,79],[42,-80,300,79],[-65,1,89,83],[148,1,89,83]],'grass',0,'#e6eede');floor(runs(pond),'pond',WATER,'#fff',3.4);
+const dry=(x,y)=>!inPond(x,y);floor(kinds(['street','lane']),'moss',.005);floor(kinds(['alley']),'dirt',.005);floor(kinds(['pocket'],dry),'grass',.005,'#fff');floor(kinds(['prom','gate']),'sand',.005);floor(kinds(['plaza','island']),'sand',.005,'#f3efd9');floor(kinds(['bridge','pocket'],inPond),'plank',.005);floor(runs(shops.map(s=>[s.x,s.y])),'moss',.004,'#d5dccd');
+// 池の縁。岸は石、橋は板の側面を見せる
+{const wall=(l,n,b,color)=>{const p=[],uv=[],ix=[];l.forEach(([x,y,dx,dy],i)=>{const X=x+dx/2,Y=y+dy/2;[[-1,b],[1,b],[1,.005],[-1,.005]].forEach(([a,h])=>{p.push(X+dy*a/2,h,-(Y+dx*a/2));uv.push((x+y+a/2)/1.7,h/1.7)});ix.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3)});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);town.add(new THREE.Mesh(g,basic({map:T(n),color,side:THREE.DoubleSide})))},bank=[],deck=[];
+ for(const[x,y]of pond)if(water(x,y))for(const[dx,dy]of Object.values(DIR))if(!water(x+dx,y+dy))(isBridge(x+dx,y+dy)?deck:bank).push([x,y,dx,dy]);
+ wall(bank,'w_stone',WATER,'#cfd6c6');wall(deck,'plank',-.045,'#b9a78c');
+ // 橋の欄干
+ const O=new THREE.Object3D(),rail=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.028,.03),basic({color:'#9e703c'}),deck.length*2),post=new THREE.InstancedMesh(new THREE.BoxGeometry(.045,.25,.045),basic({color:'#734534'}),deck.length*2);
+ deck.forEach(([x,y,dx,dy],i)=>{const X=x+dx*.53,Y=y+dy*.53;[.2,.11].forEach((h,j)=>{O.position.set(X,h,-Y);O.rotation.y=dx?Math.PI/2:0;O.updateMatrix();rail.setMatrixAt(i*2+j,O.matrix)});[-.5,0].forEach((a,j)=>{O.position.set(X+(dx?0:a),.105,-(Y+(dx?a:0)));O.rotation.y=0;O.updateMatrix();post.setMatrixAt(i*2+j,O.matrix)})});rail.frustumCulled=post.frustumCulled=false;town.add(rail,post)}
+// ---- 店。正面の絵の奥に、壁の箱と屋根を置く
+const FW=1.02,TH=.07,put=(o,x,y,f,h=0)=>{o.position.set(x,h,-y);o.rotation.y=ROT[f];town.add(o);return o},front=(s,o=0)=>[s.x+DIR[s.f][0]*(.2+o),s.y+DIR[s.f][1]*(.2+o)];
+const solid=[],memo=new Map(),once=(k,f)=>{if(!memo.has(k))memo.set(k,f());return memo.get(k)};
+const box=new THREE.BoxGeometry(.93,.74,.66),roof=new THREE.BufferGeometry();
+{const w=.47,d=.35,a=[-w,0,d],b=[w,0,d],c=[w,0,-d],e=[-w,0,-d],p=[-w,.14,0],q=[w,.14,0];roof.setAttribute('position',new THREE.Float32BufferAttribute([...a,...b,...q,...a,...q,...p,...c,...e,...p,...c,...p,...q,...b,...c,...q,...e,...a,...p],3));roof.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,.45,0,0,1,.45,0,.45,0,0,1,0,1,.45,0,0,1,.45,0,.45,0,0,.7,0,.35,.2,0,0,.7,0,.35,.2],2))}
+const fitText=(g,s,w,z)=>{do g.font=`700 ${z}px ${FONT}`;while(g.measureText(s).width>w&&--z>12);return z};
+const work=e=>e.典籍.replace(/（.*?）/g,'');
+const O=new THREE.Object3D(),many=(key,geo,mat,at)=>{const m=new Map();for(const s of shops){const k=key(s);(m.get(k)??m.set(k,[]).get(k)).push(s)}return[...m].map(([k,l])=>{const o=new THREE.InstancedMesh(geo(k),mat(k),l.length);l.forEach((s,i)=>{const[x,y,h,turn]=at(s);O.position.set(x,h,-y);O.rotation.y=ROT[s.f]+(turn||0);O.updateMatrix();o.setMatrixAt(i,O.matrix)});town.add(o);return o})};
+const face=(n,i)=>once(n+i,()=>{const e=SP[n][i],H=FW*e.h/e.w,c=cut(n,i);return{m:basic({map:tex(c),alphaTest:.5,side:THREE.DoubleSide}),g:new THREE.PlaneGeometry(FW,H).translate(0,H/2,0),r:sides(c,FW,H,TH)}}),rim=basic({vertexColors:true,side:THREE.DoubleSide}),fk=s=>facOf(s).join(),fo=k=>{const[n,i]=k.split(',');return face(n,+i)};
+many(fk,k=>fo(k).g,k=>fo(k).m,s=>[...front(s,TH),0]);
+solid.push(...many(s=>WALL[s.s],()=>box,k=>basic({map:T(k),color:'#e3e6da'}),s=>[...front(s,-.34),.37]));
+many(()=>0,()=>roof,()=>basic({map:T('w_tile'),side:THREE.DoubleSide,color:'#dfe6df'}),s=>[...front(s,-.34),.74]);
+many(s=>BACK[s.s],b=>{const e=SP.back[b],h=FW*e.h/e.w;return new THREE.PlaneGeometry(FW,h).translate(0,h/2,0)},b=>basic({map:tex(cut('back',b,480)),alphaTest:.5}),s=>[...front(s,-.69),0,Math.PI]);
+// ---- 掛け句。店の正面の看板に、横書きの1行で掲げる
+function short(e){if(e.s===7)return'コーラン';if(e.s===8)return'ギーター';const q=e.典籍.replace(/（.*?）/g,''),m=q.match(/『(.+?)』/);return(m?m[1]:q).replace(/[・0-9０-９:：].*$/,'').trim()||q}
+// 宗派ごとの縁の色（claude-monet-12 から2色ずつ）
+const RIM=[['#76834a','#c49853'],['#9e703c','#be9c79'],['#30717c','#c49853'],['#734534','#be9c79'],['#9c4941','#c49853'],['#3d534f','#be9c79'],['#46929e','#be9c79'],['#30717c','#6db7cd'],['#9e703c','#c49853'],['#536c45','#76834a'],['#536c45','#6db7cd'],['#3d534f','#46929e'],['#734534','#9c4941'],['#9c4941','#46929e']];
+const panel=(g,w,h,c,u)=>{[[INK,0],[c[0],u],[c[1],u*3.4],['#bed2b3',u*4.6]].forEach(([q,d])=>{g.fillStyle=q;g.fillRect(d,d,w-2*d,h-2*d)});g.fillStyle=INK;g.textAlign='center';g.textBaseline='middle'};
+const edge=c=>once('edge'+c,()=>basic({color:c})),slab=(w,h,d,map,s,back)=>new THREE.Mesh(once('g'+w,()=>{const g=new THREE.BoxGeometry(w,h,d);g.clearGroups();g.addGroup(0,24,0);g.addGroup(24,back?12:6,1);return g}),[edge(RIM[s.s][0]),basic({map})]);
+const BH=.14;let boards=[];
+// 文字の入った看板と絵の厚みは、近くの店だけに作り、離れたら片づける
+function hang(s){const G=s.own=new THREE.Group(),put=(o,x,y,f,h=0)=>{o.position.set(x,h,-y);o.rotation.y=ROT[f];G.add(o);return o};town.add(G);put(new THREE.Mesh(fo(fk(s)).r,rim),...front(s,TH),s.f);
+ // 板いっぱいの大きさにする。8字までは同じ大きさ、それより長い句は幅に合わせて小さくする
+ // 位置と幅は、店の絵に描かれた看板を測った値（sprites.json の sign）に合わせる。＋44は看板の縁のぶん
+ const[fn,fi]=facOf(s),e=SP[fn][fi],[sx,sy,sw,sh]=e.sign,u=FW/e.w,W=(sw+44)*u,z=Math.min(.086,(W-.07)/[...s.k].length),c=canvas(Math.round(W*1200),168,(g,w,h)=>{panel(g,w,h,RIM[s.s],4);g.font=`700 ${z*1200}px ${FONT}`;g.fillText(s.k,w/2,h*.53,w*.93)});
+ s.board=slab(W,BH,.03,tex(c),s);put(s.board,...front(s,TH+.02),s.f,(e.h-sy-sh/2)*u);s.board.translateX((sx+sw/2-e.w/2)*u);
+ // 経典名の小さな袖看板。通りへ張り出し、両面に書く
+ const n=[...short(s.e)],k=canvas(104,336,(g,w,h)=>{panel(g,w,h,RIM[s.s],4);const q=Math.min(62,(h-44)/n.length);g.font=`700 ${q}px ${FONT}`;n.forEach((t,i)=>{const y=h/2+(i-(n.length-1)/2)*q;if('ー・'.includes(t)&&t==='ー'){g.save();g.translate(w/2,y);g.rotate(Math.PI/2);g.fillText(t,0,0);g.restore()}else g.fillText(t,w/2,y)})}),o=slab(.105,.34,.025,tex(k),s,1),t=[DIR[s.f][1],-DIR[s.f][0]],[x,y]=front(s,TH+.065);
+ o.position.set(x+t[0]*.47,.79,-(y+t[1]*.47));o.rotation.y=ROT[s.f]+Math.PI/2;G.add(o);s.sleeve=o}
+function unhang(s){town.remove(s.own);for(const o of[s.board,s.sleeve]){o.material[1].map.dispose();o.material[1].dispose()}s.own=s.board=s.sleeve=null}
+function dress(max=2){const want=[];let gone=false;for(const s of shops){const d=Math.hypot(s.x-me.x,s.y-me.y);if(s.own){if(d>13){unhang(s);gone=true}}else if(d<10)want.push([d,s])}want.sort((a,b)=>a[0]-b[0]).slice(0,max).forEach(w=>hang(w[1]));if(gone||want.length)boards=shops.filter(s=>s.own)}
+// ---- 門と小物
+const GW=1.9,GE=SP.landmarks[0],GH=GW*GE.h/GE.w,GG=new THREE.PlaneGeometry(GW,GH).translate(0,GH/2,0);let gateRim;
+const gate=(name,at,f)=>{const c=cut('landmarks',0),[a,b,w,h]=GE.sign,g=c.getContext('2d'),k=c.width/GE.w;gateRim??=sides(cut('landmarks',0),GW,GH,.12);g.fillStyle=INK;g.textAlign='center';g.textBaseline='middle';fitText(g,name,w*k*.92,h*k*.7);g.fillText(name,(a+w/2)*k,(b+h*.54)*k);const m=basic({map:tex(c),alphaTest:.4});for(const[x,y]of at){const o=new THREE.Group(),A=new THREE.Mesh(GG,m),B=new THREE.Mesh(GG,m),E=new THREE.Mesh(gateRim,rim);A.position.z=.06;B.position.z=-.06;B.rotation.y=Math.PI;E.position.z=.06;o.add(A,B,E);put(o,x,y,f)}};
+for(const d of RING)gate(d.name,d.streets.map(x=>[x,d.y+d.dir*.46]),'S');gate('句の街',[[LAY.gate[0]+1.5,0]],'W');
+// 道しるべ。経の道の先にある街区を指す。裏から見ると左右が入れ替わる
+RING.forEach((d,i)=>{const n=k=>nick(RING[(i+k+14)%14]),e=SP.landmarks[3],H=.82,W=H*e.w/e.h,p=new THREE.PlaneGeometry(W,H).translate(0,H/2,0),mk=(a,b,c)=>{const q=cut('landmarks',3),g=q.getContext('2d'),k=q.width/e.w;g.fillStyle=INK;g.textAlign='center';g.textBaseline='middle';[[a,264,114],[b,216,213],[c,264,316]].forEach(([t,x,y])=>{fitText(g,t,150*k,48*k);g.fillText(t,x*k,y*k)});return new THREE.Mesh(p,basic({map:tex(q),alphaTest:.4}))},o=new THREE.Group(),A=mk(n(-1),n(1),n(-2)),B=mk(n(1),n(-1),n(2));A.position.z=.004;B.position.z=-.004;B.rotation.y=Math.PI;o.add(A,B);
+ // 表は、池を向いて立つ人から見える面。街の並びの次の街区は左、前の街区は右にある
+ put(o,d.plaza+2.42,FAR(d),d.dir>0?'N':'S')});
+const props=[],PH=[1.25,1.1,.95,1,.24,.24,.26,.3,.5,.26,.34,.42,.13,.3,.3,.28],prop=(i,x,y,h=PH[i])=>{const[n,j]=i>15?['landmarks',i-15]:['props',i],m=once('p'+i,()=>new THREE.SpriteMaterial({map:tex(cut(n,j,i>15?600:300)),alphaTest:.4})),e=SP[n][j],o=new THREE.Sprite(m);o.center.set(.5,0);o.scale.set(h*e.w/e.h,h,1);o.position.set(x,(water(Math.round(x),Math.round(y))?WATER:0),-y);o.userData={i,h,t:9,n:0};town.add(o);props.push(o);return o};
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,TREE=[1,2,3],SMALL=[4,6,5,8,10,14,12,9,11,15,7,13,6,5];let sm=0;const small=(x,y)=>prop(SMALL[sm++%SMALL.length],x,y),busy=(x,y)=>path.has(key(x,y))||shopAt.has(key(x,y));
+// 木は、道と店のまわりの空き地に
+for(const[x,y]of ground)if(!busy(x,y)){let d=3;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(busy(x+a,y+b))d=Math.min(d,Math.max(Math.abs(a),Math.abs(b)));if(d<3&&rnd()<(d<2?.62:.42))prop(TREE[rnd()*3|0],x+(rnd()-.5)*.3,y+(rnd()-.5)*.3,d<2?.75+rnd()*.3:1.05+rnd()*.5)}
+// 言葉のない余白、突き当たりの小道、小広場、岸辺に置物
+for(const[x,y,k]of PATHS){const sides=Object.values(DIR).filter(([a,b])=>free(x+a,y+b));
+ if(k==='pocket')for(const[a,b]of sides)isBridge(x,y)?prop(5,x+a*.6,y+b*.6,.2).position.setY(0):inPond(x+a,y+b)?y&&prop(0,x+a*.95,y+b*.95):small(x+a*.66,y+b*.66);
+ if(k==='lane')for(const[a,b]of sides)if(b&&rnd()<.6)small(x+a*.7,y+b*.7);
+ if(k==='prom')for(const[a,b]of sides)if(inPond(x+a,y+b)&&(x*3+y)%5===0)prop((x+y)%2?0:6,x+a*.72,y+b*.72)}
+for(const d of RING){const y=FAR(d);prop(4,d.plaza-.36,y+d.dir);prop(6,d.plaza+2.4,y+d.dir*.95);if(d.role==='階段')prop(16,d.plaza,y-d.dir*.2,.98);else prop(5,d.plaza-.36,y)}
+prop(17,IX+2.5,IY+1.5,1.5);for(const[a,b,i]of[[-.35,-.35,1],[5.35,3.35,3],[5.35,-.35,6],[-.35,3.35,2],[.6,3.4,4],[4.4,-.4,5]])prop(i,IX+a,IY+b,i<4?.9:PH[i]);for(const y of[-.62,.62]){prop(5,LAY.gate[0]+.4,y);prop(6,LAY.gate[0]+2.4,y*1.05)}
+// ---- 犬
+const flip=c=>canvas(c.width,c.height,(g,w)=>{g.translate(w,0);g.scale(-1,1);g.drawImage(c,0,0)}),DF=Array.from({length:32},(_,i)=>{const c=canvas(250,250,g=>g.drawImage(IMG.dog,i%8*256,(i>>3)*256,256,256,0,0,250,250));return[c,flip(c)].map(q=>new THREE.SpriteMaterial({map:tex(q),alphaTest:.4}))});
+const at=load('ku.pos',null),fit=at&&path.has(key(Math.round(at[0]),Math.round(at[1]))),me={x:fit?at[0]:LAY.gate[0]+.6,y:fit?at[1]:0,yaw:fit?at[2]:-Math.PI/2,pitch:0,free:-1e9},dog=new THREE.Sprite(DF[12][0]),dp=createDog(me.x,me.y);dog.center.set(.5,.1);town.add(dog);placeDog(dp,me);let dv=null;
+// ---- 操作
+const keys=new Set(),stick={x:0,y:0,id:null},eye={x:0,y:0,id:null},KEY={ShiftLeft:'shift',ShiftRight:'shift',ArrowUp:'f',KeyW:'f',ArrowDown:'b',KeyS:'b',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'},sheet=()=>[...document.querySelectorAll('.sheet')].find(s=>!s.hidden);
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const s=sheet();if(e.code==='Escape'&&s){s.hidden=true;view.focus();return}const k=KEY[e.code];if(e.code==='KeyF'&&!s&&!e.repeat)askDog();if(k&&!s){e.preventDefault();keys.add(k)}});
+addEventListener('keyup',e=>keys.delete(KEY[e.code]));addEventListener('blur',()=>{keys.clear();stick.off();eye.off()});
+const touch=()=>document.body.classList.add('touch');if(matchMedia('(pointer:coarse)').matches)touch();addEventListener('touchstart',touch,{once:true,passive:true});
+// 左手で歩く（左右は平行移動）、右手で見る（左右は向き、上下は見上げ・見下ろし）
+for(const[id,v]of[['move',stick],['eye',eye]]){const s=$(id),n=s.firstElementChild,mv=e=>{const r=s.getBoundingClientRect(),dx=(e.clientX-r.left-r.width/2)/46,dy=(e.clientY-r.top-r.height/2)/46,l=Math.max(1,Math.hypot(dx,dy));v.x=dx/l;v.y=-dy/l;n.style.transform=`translate(${v.x*40}px,${-v.y*40}px)`};
+ v.off=()=>{v.id=null;v.x=v.y=0;n.style.transform=''};s.onpointerdown=e=>{if(v.id!==null)return;v.id=e.pointerId;s.setPointerCapture(e.pointerId);mv(e)};s.onpointermove=e=>{if(e.pointerId===v.id)mv(e)};s.onpointerup=s.onpointercancel=e=>{if(e.pointerId===v.id)v.off()}}
+let drag=null;cv.onpointerdown=e=>{view.focus();drag={id:e.pointerId,x:e.clientX,y:e.clientY,m:0};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag){if(e.pointerType==='mouse')cv.style.cursor=pickAt(e.clientX,e.clientY)?'pointer':'';return}if(drag.id!==e.pointerId)return;drag.m+=Math.hypot(e.clientX-drag.x,e.clientY-drag.y);if(drag.m<8){drag.x=e.clientX;drag.y=e.clientY;return}const h=cv.clientHeight;me.yaw+=(e.clientX-drag.x)/h*2.4;me.pitch=clamp(me.pitch+(e.clientY-drag.y)/h*1.6,-.5,.6);drag.x=e.clientX;drag.y=e.clientY;me.free=performance.now()};cv.onpointercancel=()=>drag=null;cv.onpointerup=e=>{const d=drag;drag=null;if(!d||d.m>=8)return;const o=pickAt(e.clientX,e.clientY);o===dog?askDog():o?poke(o):hush()};
+// コントローラ: 左スティックで歩く、右スティックで見る、L1・R1 で平行移動。十字キーは矢印キーと同じ
+const dead=(v=0,d=.18)=>Math.abs(v)<d?0:(v-Math.sign(v)*d)/(1-d);
+let padA=false;function pad(){let g;try{g=[...navigator.getGamepads()].find(p=>p?.connected)}catch{}if(!g)return{f:0,s:0,t:0,p:0};const b=n=>g.buttons[n]?.pressed?1:0,a=g.axes;if(b(0)&&!padA)askDog();padA=!!b(0);return{f:-dead(a[1])+b(12)-b(13),s:dead(a[0])+b(5)-b(4),t:dead(a[2])+b(15)-b(14),p:-dead(a[3])}}
+// f=前後 s=平行移動 t=向き p=見上げ
+const input=()=>{const k=n=>keys.has(n)?1:0,q=pad(),lr=k('r')-k('l'),sh=k('shift');let f=clamp(k('f')-k('b')+dead(stick.y,.12)+q.f,-1,1),s=clamp((sh?lr:0)+dead(stick.x,.25)+q.s,-1,1);const l=Math.max(1,Math.hypot(f,s));return{f:f/l,s:s/l,t:clamp((sh?0:lr)+dead(eye.x,.15)+q.t,-1,1),p:clamp(dead(eye.y,.2)+q.p,-1,1)}};
+// ---- 歩く
+const M=.17,open=(x,y)=>path.has(key(Math.round(x),Math.round(y))),ok=(x,y)=>open(x-M,y-M)&&open(x+M,y-M)&&open(x-M,y+M)&&open(x+M,y+M);let speed=0,auto=null,bob=0;
+// 街を1周する道順。どの街区でも、通りを上って突き当たりを通り、隣の通りを下る
+const STEP=Object.values(DIR),route=(a,b,okay)=>{const from=new Map([[key(...a),null]]),q=[a];for(const c of q){if(b(c)){const o=[];for(let p=c;p;p=from.get(key(...p)))o.unshift(p);return o}for(const[x,y]of STEP){const n=[c[0]+x,c[1]+y],k=key(...n);if(!from.has(k)&&path.has(k)&&okay(path.get(k),n)){from.set(k,c);q.push(n)}}}return null};
+const TOUR=[];{const stops=RING.flatMap(d=>{const t=d.y+d.dir*d.end,[a,b,c]=d.dir>0?d.streets:[...d.streets].reverse();return[[a,d.y],[a,t],[b,t],[b,d.y],...c?[[c,d.y],[c,t],[c,d.y]]:[]]});stops.forEach((a,i)=>{const b=stops[(i+1)%stops.length];TOUR.push(...route(a,c=>c[0]===b[0]&&c[1]===b[1],(k,n)=>k!=='alley'&&!inPond(...n)).slice(0,-1))})}
+const tourAt=new Map();TOUR.forEach((c,i)=>{const k=key(...c);(tourAt.get(k)??tourAt.set(k,[]).get(k)).push(i)});
+// 近くの道順へ入り、向いているほうへ進む
+function startAuto(){const pre=route([Math.round(me.x),Math.round(me.y)],c=>tourAt.has(key(...c)),()=>true),c=pre[pre.length-1],N=TOUR.length;let best=[-9];for(const n of tourAt.get(key(...c)))for(const d of[1,-1]){const q=TOUR[(n+d+N)%N],v=-Math.sin(me.yaw)*(q[0]-c[0])+Math.cos(me.yaw)*(q[1]-c[1])+(d>0?.1:0);if(v>best[0])best=[v,(n+d+N)%N,d]}
+ if(pre.length>1)pre.shift();else if(best[0]>.5)pre.length=0;auto={pre,n:best[1],d:best[2]};$('bauto').setAttribute('aria-pressed',true);$('bauto').textContent='止まる'}
+function stopAuto(){if(!auto)return;auto=null;$('bauto').setAttribute('aria-pressed',false);$('bauto').textContent='おまかせで歩く'}
+$('bauto').onclick=()=>{auto?stopAuto():startAuto();view.focus()};
+function walk(dt){const i=input(),now=performance.now();if(auto&&(Math.abs(i.f)>.05||Math.abs(i.s)>.05))stopAuto();
+ if(i.t||i.p){me.yaw-=i.t*dt*1.9*(.45+.55*Math.abs(i.t));me.pitch=clamp(me.pitch+i.p*dt*1.1,-.5,.6);if(auto||i.p)me.free=now}
+ if(auto){const p=auto.pre[0]||TOUR[auto.n],dx=p[0]-me.x,dy=p[1]-me.y,d=Math.hypot(dx,dy),a=d>.02?angle(Math.atan2(-dx,dy)-me.yaw):0;
+  // 角では止まらず、曲がり始めてから速さを戻す
+  if(performance.now()-me.free>1200){me.yaw+=clamp(a*Math.min(1,dt*3.2),-1.2*dt,1.2*dt);me.pitch*=1-Math.min(1,dt*2)}
+  const v=set.speed*(Math.abs(a)>.5&&performance.now()-me.free>1200?.25:1),m=Math.min(d,v*dt);if(d>1e-6){me.x+=dx/d*m;me.y+=dy/d*m}speed=v;if(d-m<.02){if(auto.pre.length)auto.pre.shift();else auto.n=(auto.n+auto.d+TOUR.length)%TOUR.length}return}
+ const s=Math.sin(me.yaw),c=Math.cos(me.yaw),dx=(-s*i.f+c*i.s)*set.speed*dt,dy=(c*i.f+s*i.s)*set.speed*dt;let m=0;if(dx&&ok(me.x+dx,me.y)){me.x+=dx;m+=dx*dx}if(dy&&ok(me.x,me.y+dy)){me.y+=dy;m+=dy*dy}speed=dt?Math.sqrt(m)/dt:0;
+ // 手を離さず歩いている間は、道の向きと中央へゆるく寄せる
+ if(Math.abs(i.f)>.05&&Math.abs(i.s)<.05&&Math.abs(i.t)<.12&&!drag&&now-me.free>1200){const ax=Math.round(me.yaw/(Math.PI/2))*Math.PI/2,a=ax-me.yaw;if(Math.abs(a)<.4){me.yaw+=a*Math.min(1,dt*2.6);const cx=Math.round(me.x),cy=Math.round(me.y),ns=Math.abs(Math.cos(ax))>.5,wide=ns?open(cx+1,cy)||open(cx-1,cy):open(cx,cy+1)||open(cx,cy-1);if(!wide){const e=(ns?cx-me.x:cy-me.y)*Math.min(1,dt*1.6);if(ns){if(ok(me.x+e,me.y))me.x+=e}else if(ok(me.x,me.y+e))me.y+=e}}me.pitch*=1-Math.min(1,dt*2)}}
+// ---- 目に入った札と、足を止めたときの全文
+const hist=load('ku.hist',[]).filter(h=>ENT[h.id]&&KAKE[h.id]).map(h=>({...h,old:true})),seen=new Map();let still=0,shown=null;
+function remember(id,stop){const i=hist.findIndex(h=>h.id===id),o=i<0?{id}:hist.splice(i,1)[0];hist.push({id,stop:!!(stop||!o.old&&o.stop)});if(hist.length>60)hist.shift();store('ku.hist',hist.map(({id,stop})=>({id,stop})))}
+const rel=(s,x=s.bx,y=s.by)=>{const dx=x-me.x,dy=y-me.y;return{d:Math.hypot(dx,dy),a:Math.abs(angle(Math.atan2(-dx,dy)-me.yaw)),o:(me.x-s.x)*DIR[s.f][0]+(me.y-s.y)*DIR[s.f][1]}};
+function notice(dt){const half=Math.atan(Math.tan(cam.fov*Math.PI/360)*cam.aspect);for(const s of boards){const r=rel(s);if(r.d<2.2&&r.a<half*.92&&r.o>.4){const t=(seen.get(s.id)||0)+dt;seen.set(s.id,t);if(t>=.7&&t-dt<.7)remember(s.id)}else if(r.d>4)seen.delete(s.id)}}
+function caption(s){if(s===shown)return;shown=s;const c=$('cap');c.hidden=!s;if(s){remember(s.id,true);c.replaceChildren(el('p',{textContent:s.e.訳文}),el('small',{textContent:`${s.e.典籍}　${s.e.章句}　AIによる意訳`}))}}
+function pause(dt){if(speed>.05||auto||talk){still=0;caption(null);return}still+=dt;if(still<.45)return;let b=null,bd=1e9;for(const s of boards){{const r=rel(s);if(r.d<2.2&&r.a<.6&&r.o>.4&&r.d<bd){b=s;bd=r.d}}const fx=-Math.sin(me.yaw)*DIR[s.f][0]+Math.cos(me.yaw)*DIR[s.f][1],q=rel(s,...front(s));if(fx<-.75&&q.d<1.3&&q.a<.55&&q.d-1<bd){b=s;bd=q.d-1}}caption(b)}
+// ---- 犬と置物。押すと反応して、吹き出しで話す
+let talk=null,back=0,asked=-1e9,joy=9;const ray=new THREE.Raycaster(),box2=$('talk'),v3=new THREE.Vector3();
+const spot=(o,up)=>{v3.copy(o.position);v3.y+=o.scale.y*up;v3.project(cam);return[(v3.x+1)/2*cv.clientWidth,(1-v3.y)/2*cv.clientHeight,v3.z]};
+const hidden=o=>{const p=o.position.clone();p.y+=o.scale.y*.5;const d=p.sub(cam.position),l=d.length();ray.set(cam.position,d.normalize());ray.far=l-.05;const h=ray.intersectObjects(solid).length>0;ray.far=Infinity;return h};
+function pickAt(cx,cy){const b=cv.getBoundingClientRect(),x=cx-b.left,y=cy-b.top,l=[dog,...props].filter(o=>o.visible&&o.position.distanceTo(cam.position)<(o===dog?9:6));ray.setFromCamera(new THREE.Vector2(x/b.width*2-1,1-y/b.height*2),cam);
+ for(const h of ray.intersectObjects(l)){const c=h.object.material.map.image,g=c.getContext('2d',{willReadFrequently:true});if(g.getImageData(Math.min(c.width-1,h.uv.x*c.width|0),Math.min(c.height-1,(1-h.uv.y)*c.height|0),1,1).data[3]>60&&!hidden(h.object))return h.object}
+ // 小さく見えている物は、少し外れても拾う
+ let q=null,qd=24;for(const o of l){const[a,c,z]=spot(o,.45),d=Math.hypot(a-x,c-y);if(z<1&&d<qd&&!hidden(o)){q=o;qd=d}}return q}
+function speak(o,say,e,ms=9000){talk={o,left:ms/1000};caption(null);$('toast').hidden=true;box2.replaceChildren(el('b',{textContent:say}),...e?[el('p',{textContent:e.訳文}),el('small',{textContent:`${e.典籍}　${e.章句}　AIによる意訳`})]:[]);box2.hidden=false;placeTalk()}
+function hush(){talk=null;box2.hidden=true}
+// 吹き出しは相手の頭の上。画面からはみ出すときは内側へ寄せる
+function placeTalk(){const W=cv.clientWidth,H=cv.clientHeight,[x,y,z]=spot(talk.o,1.04),w=box2.offsetWidth,h=box2.offsetHeight,off=z>1||x<-40||x>W+40,X=off?W/2:x,left=clamp(X-w/2,12,W-w-12),top=clamp((off?H*.6:y)-h-14,64,H-h-12);box2.style.left=left+'px';box2.style.top=top+'px';box2.style.setProperty('--x',clamp(X-left,22,w-22)+'px');box2.classList.toggle('tail',!off&&top+h<y)}
+// 1回目はいちばん新しい句、続けて押すと一つずつさかのぼる
+function askDog(){const now=performance.now();if(now-asked<350)return;back=now-asked<25000&&talk?.o===dog?back+1:0;asked=now;joy=0;const q=recall(hist,back,ENT,id=>KAKE[id].掛け句);speak(dog,q.say,q.e,12000);if(q.end)back=-1;burst(dog,'#9c4941',1)}
+function poke(o){const u=o.userData,[say,ids,c]=PROP[u.i];u.t=0;speak(o,say,ENT[ids[u.n++%ids.length]]);burst(o,c)}
+const dotTex=tex(canvas(8,8,g=>{g.fillStyle='#fff';g.fillRect(0,0,8,8)})),heartTex=tex(canvas(28,24,g=>{g.fillStyle='#fff';['.##.##.','#######','#######','.#####.','..###..','...#...'].forEach((l,y)=>[...l].forEach((q,x)=>q==='#'&&g.fillRect(x*4,y*4,4,4)))}));
+const bits=Array.from({length:7},()=>{const o=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,alphaTest:.3}));o.visible=false;town.add(o);return o});let bt=9;
+function burst(o,c,heart){bt=0;bits.forEach((b,i)=>{b.material.map=heart?heartTex:dotTex;b.material.color.set(c);b.userData={o,x:(i/6-.5)*o.scale.x*.9,y:o.scale.y*(heart?.95:.75+i%3*.1),s:heart?.055:.022,up:heart?1:-1,d:i*.05};b.visible=!heart||i<3})}
+function react(dt){joy+=dt;bt+=dt;for(const b of bits)if(b.visible){const u=b.userData,k=(bt-u.d)/1.1;if(k>1){b.visible=false;continue}const q=Math.max(0,k);b.position.set(u.o.position.x+Math.cos(me.yaw)*u.x*(u.up>0?1.6:1),Math.max(.01,u.o.position.y+u.y+u.up*q*.22),u.o.position.z-Math.sin(me.yaw)*u.x);b.scale.set(u.s*(u.up>0?1.15:1),u.s,1)}
+ for(const p of props){const u=p.userData;if(u.t<.6){u.t+=dt;p.scale.y=u.h*(calm||u.t>=.6?1:1+Math.sin(u.t/.6*Math.PI*4)*.09*(1-u.t/.6))}}
+ if(talk){talk.left-=dt;if(talk.left<=0)hush();else placeTalk()}}
+// ---- いる場所の名前と、街区への移動
+const NAME=(x,y)=>{const k=land.get(key(x,y));if(k==='gate')return'山門';if(k==='island')return'中央の島';if(isBridge(x,y))return'池の橋';if((x===0||x===EASTX)&&Math.abs(y)<7)return'経の道';let b,bd=1e9;for(const d of RING)if(d.dir*y>0){const e=Math.max(d.x-1-x,x-d.x-d.w+1,0);if(e<bd){b=d;bd=e}}return b.name};
+let spotKey='',saved=0;function where(dt){const x=Math.round(me.x),y=Math.round(me.y),k=key(x,y);if(k!==spotKey){spotKey=k;const n=NAME(x,y),b=$('place').firstElementChild;if(b.textContent!==n)b.textContent=n}saved+=dt;if(saved>2){saved=0;store('ku.pos',[+me.x.toFixed(2),+me.y.toFixed(2),+me.yaw.toFixed(2)])}}
+function go(x,y,yaw){stopAuto();hush();caption(null);me.x=x;me.y=y;me.yaw=yaw;me.pitch=0;placeDog(dp,me);dress(999);$('set').hidden=true;view.focus()}
+$('jump').replaceChildren(el('button',{textContent:'山門',onclick:()=>go(LAY.gate[0]+.6,0,-Math.PI/2)}),...RING.map(d=>el('button',{textContent:d.name,onclick:()=>go(d.streets[0],d.y,d.dir>0?0:Math.PI)})));
+// ---- 設定と知らせ
+let tt;const toast=(s,ms=4200)=>{const t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,ms)};
+$('opts').replaceChildren(...Object.entries(OPT).map(([k,[n,l]])=>{const b=l.map(([v,t])=>el('button',{textContent:t,onclick(){set[k]=v;store('ku.set',set);mark()}})),mark=()=>b.forEach((q,i)=>q.setAttribute('aria-pressed',l[i][0]===set[k]));mark();return el('fieldset',{},el('legend',{textContent:n}),el('div',{className:'row'},...b))}));
+$('bset').onclick=()=>{stopAuto();$('set').hidden=false;$('set').querySelector('button').focus()};document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{b.closest('.sheet').hidden=true;view.focus()});
+// ---- 毎回の描画
+function size(){const w=view.clientWidth,h=view.clientHeight;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);cam.aspect=w/h;cam.fov=clamp(2*Math.atan(Math.tan(31*Math.PI/180)/cam.aspect)*180/Math.PI,56,86);cam.updateProjectionMatrix();}new ResizeObserver(size).observe(view);size();
+function dogStep(dt){stepDog(dp,me,speed,false,open,dt);dv=dogView(dp,me.x,me.y,dv);const a=Math.abs(dv),f=dp.step|0,on=dp.moving||dp.turning||dp.v>.2;dog.material=on?[DF[f%4],DF[16+f%4],DF[4+f%4],DF[20+f%4],DF[8+f%4]][a][dv<0?1:0]:a===4&&dp.idle>.5?DF[dp.idle>18?15:12][0]:DF[24+a][dv<0?1:0];if(!on&&joy<1.05)dog.material=DF[14][0];else if(!on&&talk?.o===dog&&a===4)dog.material=DF[13][0];dog.scale.set(.22,.22,1);dog.position.set(dp.x,joy<1.05&&!calm?Math.abs(Math.sin(joy/1.05*Math.PI*2))*.06:0,-dp.y);dog.visible=Math.hypot(dp.x-me.x,dp.y-me.y)>.3}
+function tick(dt){if(!sheet()){walk(dt);notice(dt);pause(dt)}else speed=0;dress();where(dt);dogStep(dt);sky.position.x=me.x;sky.position.z=-me.y;bob+=dt*speed*7;cam.position.set(me.x,.42+(calm?0:Math.sin(bob)*.004*Math.min(1,speed)),-me.y);cam.rotation.set(me.pitch+.07,me.yaw,0);for(const p of props){const d=Math.hypot(p.position.x-me.x,p.position.z+me.y);p.visible=d<20&&d>Math.max(.34,p.scale.y*.5)}react(dt);R.render(town,cam)}
+dress(999);tick(.016);$('load').remove();view.focus();toast(document.body.classList.contains('touch')?'左のスティックで歩き、右のスティックで見回します。犬を押すと、通ってきた言葉を話します。':'矢印キーか WASD で歩きます。Shift を押しながら左右で、横へずれます。犬を押すと、通ってきた言葉を話します。',6000);
+let last=performance.now();R.setAnimationLoop(t=>{const dt=clamp((t-last)/1000,.001,.05);last=t;tick(dt)});
+window.__walk={me,LAY,RING,TOUR,NAME,go,dress,gl:R,live:()=>boards.length,shops,seen,set,cam,path,tick,short,startAuto,stopAuto,auto:()=>auto,hist,askDog,poke,pickAt,spot,dog,props,info:()=>R.info.render};
+}
+main().catch(e=>{const m=$('load');if(m)m.textContent='街を開けませんでした。ページを読み込み直してください。（'+e.message+'）';throw e});

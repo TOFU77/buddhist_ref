@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>句の街 | Buddhist Reference</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="../../favicon-32.png">
+<link rel="stylesheet" href="walk.css">
+<script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script>
+</head><body>
+<div id="view" tabindex="-1">
+ <header id="place"><b>山門</b><span><a href="../../index.html">一覧へ</a><button id="bset">歩き方</button></span></header>
+ <p id="toast" role="status" hidden></p>
+ <section id="cap" hidden aria-live="polite"></section>
+ <section id="talk" hidden aria-live="polite"></section>
+ <div id="move" class="stick" aria-hidden="true"><i>歩く</i></div><div id="eye" class="stick" aria-hidden="true"><i>見る</i></div>
+ <nav id="bar"><button id="bauto" aria-pressed="false">おまかせで歩く</button></nav>
+ <section class="sheet" id="set" hidden aria-label="歩き方"><header><h2>歩き方</h2><button data-close>閉じる</button></header><div id="opts"></div>
+  <fieldset><legend>街区へ移る</legend><div id="jump" class="row"></div></fieldset>
+  <p>同じ句でも、歩く速さで残り方が変わります。歩いたあとで犬を押すと、通ってきた言葉を新しい順に話します。</p></section>
+ <p id="load" role="status">街を組み立てています。</p>
+</div>
+<script>window.onerror=m=>{const e=document.getElementById('load');if(e)e.textContent='街を開けませんでした。（'+m+'）'}</script>
+<script src="../../db_81.js"></script><script src="../../db_82.js"></script><script src="../../db_83.js"></script><script src="../../db_84.js"></script><script src="../../db_85.js"></script><script src="../../db_86.js"></script><script src="../../db_87.js"></script><script src="../../db_88.js"></script><script src="../../db_89.js"></script><script src="../../db_90.js"></script><script src="../../db_91.js"></script><script src="../../db_92.js"></script><script src="../../db_93.js"></script><script src="../../db_94.js"></script>
+<script type="module" src="walk.js"></script>
+</body></html>

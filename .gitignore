@@ -1,0 +1,5 @@
+# 絵の原本（53MB）。表示には walk-mode/assets/ready/ を使う
+walk-mode/assets/raw/
+# 手元の設定
+.claude/
+__pycache__/
