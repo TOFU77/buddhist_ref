@@ -69,5 +69,5 @@
 - 外部のサービスは Wikipedia REST API のみ使用
 - `index.html` + `db_81.js` 〜 `db_94.js` の15ファイル構成（ほかにアイコン画像3つ）
 - 散策モードは `walk-mode/`。設計は `walk-mode/plan.md`
-- 同梱しているもの: three.js（MIT）、しっぽり明朝（SIL Open Font License 1.1、使う字だけを抜き出したもの）
+- 同梱しているもの: three.js（MIT）、しっぽり明朝（SIL Open Font License 1.1、使う字だけを抜き出したもの）、BGM（SOUNDRAW で作成し、BGM 用のライセンスで使用。曲だけを取り出しての再配布や利用はできません）
 - GitHub Pages で静的ホスティング

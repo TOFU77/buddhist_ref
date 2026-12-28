@@ -5,7 +5,7 @@ const R=2.4,HI=2.9,EYE=1.42,TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v
 const FLOOR=['r_wood','r_mat','r_mat','r_mat','r_wood','r_mat','r_brick','r_brick','r_brick','r_mat','r_wood','r_blue','r_brick','r_wood'],DADO=['w_board','w_timber','w_timber','w_timber','w_board','w_board','w_stone','r_blue','w_timber','w_board','w_board','w_stone','w_brick','w_stone'];
 const STAND=[[11,3],[14,15],[11,2]],SIDE=[[7,13],[8,12],[5,12],[9,2],[7,12],[9,13],[4,13],[7,12],[8,13],[5,2],[9,12],[4,2],[4,15],[7,15]];
 
-export function createRoom({el,canvas,tex,sprites:SP,image,font,ink,rim,dog,entries,word,wiki,book,go,leave,view}){
+export function createRoom({el,canvas,tex,sprites:SP,image,font,ink,rim,dog,entries,word,wiki,book,context,go,leave,view}){
  const scene=new THREE.Scene(),keep=new Map(),once=(k,f)=>{if(!keep.has(k))keep.set(k,f());return keep.get(k)},$=i=>document.getElementById(i),info=$('info'),bar=$('roombar');
  const mat=o=>new THREE.MeshBasicMaterial(o);scene.background=new THREE.Color('#3d534f');
  const tile=(n,x,y,c='#fff')=>{const t=tex(image(n),1);t.repeat.set(x,y);return mat({map:t,color:c})};
@@ -32,7 +32,7 @@ export function createRoom({el,canvas,tex,sprites:SP,image,font,ink,rim,dog,entr
   shade(-1.2,-1.75,.42);thing(14,.72,-1.2,0,-1.75);thing(SIDE[k][0],.42,-1.17,.68,-1.7);shade(1.45,-1.8,.3);thing(SIDE[k][1]===15?13:SIDE[k][1],.85,1.45,0,-1.8);
   // 左: 典籍
   shade(-1.75,0,.55);const desk=thing(6,.72,-1.75,0,0),open=thing(1,.42,-1.66,.55,0),bn=e.典籍.replace(/（.*?）/g,'').replace(/[0-9０-９].*$/,''),lb=plaque(bn,-2.1,1.45,0,k);
-  add([open,desk,lb],'典籍',()=>article(bn,book(e)));
+  const cx=context(s.id);add([open,desk,lb],cx?'場面と典籍':'典籍',()=>article(bn,book(e),cx?[el('h3',{textContent:'この言葉の場面'}),el('p',{className:'ctx',textContent:cx.context}),el('small',{},...cx.status==='draft'?[el('b',{className:'draft',textContent:'下書き'}),'AIが原典を読んで書いたもので、まだ人が確かめていません。']:[],el('a',{href:cx.source.url,target:'_blank',rel:'noopener',textContent:'出典: '+cx.source.text})),el('h3',{textContent:bn+'について'})]:[]));
   // 右: 概念
   const T=e.主題.split('・').map(t=>[t,wiki(k,t)]).filter(q=>q[1]).slice(0,3);T.forEach(([t,w],i)=>{const a=(i-(T.length-1)/2)*.72,x=Math.cos(a)*1.85,z=Math.sin(a)*1.85,[b,o]=STAND[i];shade(x,z,.36);const p=thing(b,b===14?.7:.55,x,0,z),q=thing(o,.46,x*.97,b===14?.66:.5,z*.97),l=plaque(t,x*1.12,1.45,z*1.12,k);add([q,p,l],t,()=>article(t,w))});
   // うしろ: 本棚と出口
@@ -46,10 +46,10 @@ export function createRoom({el,canvas,tex,sprites:SP,image,font,ink,rim,dog,entr
  function panel(title,kids,big){turn++;info.replaceChildren(el('button',{className:'x',textContent:'閉じる',onclick:()=>{shut();view.focus()}}),el('h2',{className:big?'big':'',textContent:title}),...kids);info.hidden=false;info.scrollTop=0}
  function shut(){turn++;info.hidden=true}
  // Wikipedia の冒頭。読めないときも、本編へのリンクは出す
- async function article(name,title){
-  if(!title){panel(name,[el('p',{textContent:'この言葉に合う記事は、まだ見つかっていません。'})]);return}
+ async function article(name,title,lead=[]){
+  if(!title){panel(name,[...lead,el('p',{textContent:'この言葉に合う記事は、まだ見つかっていません。'})]);return}
   const url='https://ja.wikipedia.org/wiki/'+encodeURIComponent(title.replace(/ /g,'_')),p=el('p',{className:'ext',textContent:'読み込んでいます。'}),lic=el('small',{hidden:true,textContent:`冒頭の文章: Wikipedia「${title}」（CC BY-SA 4.0）`});
-  panel(name,[...title===name?[]:[el('p',{className:'src',textContent:`記事: ${title}`})],p,el('a',{className:'more',href:url,target:'_blank',rel:'noopener',textContent:'続きを Wikipedia で読む'}),lic]);const id=turn;
+  panel(name,[...lead,...title===name?[]:[el('p',{className:'src',textContent:`記事: ${title}`})],p,el('a',{className:'more',href:url,target:'_blank',rel:'noopener',textContent:'続きを Wikipedia で読む'}),lic]);const id=turn;
   try{const r=await fetch('https://ja.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title.replace(/ /g,'_')));if(!r.ok)throw 0;let t=((await r.json()).extract||'').trim();if(!t)throw 0;if(t.length>260){const i=t.lastIndexOf('。',260);t=i>70?t.slice(0,i+1):t.slice(0,250)+'…'}if(id!==turn)return;p.textContent=t;lic.hidden=false}catch{if(id===turn)p.textContent='いまは解説を読み込めません。通信の状態を確かめてください。'}}
  // 本棚: 同じ典籍の句と、似た主題の句。選ぶとその店の前へ移る
  function shelfList(s){const key=book(s.e),th=new Set(s.e.主題.split('・')),all=entries.filter(q=>q!==s),same=all.filter(q=>q.s===s.s&&book(q.e)===key),near=all.filter(q=>q.s!==s.s).map(q=>[q.e.主題.split('・').filter(t=>th.has(t)).length,q]).filter(q=>q[0]).sort((a,b)=>b[0]-a[0]).slice(0,8).map(q=>q[1]);

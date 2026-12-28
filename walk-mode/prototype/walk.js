@@ -144,12 +144,14 @@ function walk(dt){const i=input(),now=performance.now();if(auto&&(Math.abs(i.f)>
  // 手を離さず歩いている間は、道の向きと中央へゆるく寄せる
  if(Math.abs(i.f)>.05&&Math.abs(i.s)<.05&&Math.abs(i.t)<.12&&!drag&&now-me.free>1200){const ax=Math.round(me.yaw/(Math.PI/2))*Math.PI/2,a=ax-me.yaw;if(Math.abs(a)<.4){me.yaw+=a*Math.min(1,dt*2.6);const cx=Math.round(me.x),cy=Math.round(me.y),ns=Math.abs(Math.cos(ax))>.5,wide=ns?open(cx+1,cy)||open(cx-1,cy):open(cx,cy+1)||open(cx,cy-1);if(!wide){const e=(ns?cx-me.x:cy-me.y)*Math.min(1,dt*1.6);if(ns){if(ok(me.x+e,me.y))me.x+=e}else if(ok(me.x,me.y+e))me.y+=e}}me.pitch*=1-Math.min(1,dt*2)}}
 // ---- 目に入った札と、足を止めたときの全文
-const hist=load('ku.hist',[]).filter(h=>ENT[h.id]&&KAKE[h.id]).map(h=>({...h,old:true})),seen=new Map();let still=0,shown=null;
+const hist=load('ku.hist',[]).filter(h=>ENT[h.id]&&KAKE[h.id]).map(h=>({...h,old:true})),seen=new Map();let still=0,shown=null,py=0,pp=0;
 function remember(id,stop){const i=hist.findIndex(h=>h.id===id),o=i<0?{id}:hist.splice(i,1)[0];hist.push({id,stop:!!(stop||!o.old&&o.stop)});if(hist.length>60)hist.shift();store('ku.hist',hist.map(({id,stop})=>({id,stop})))}
 const rel=(s,x=s.bx,y=s.by)=>{const dx=x-me.x,dy=y-me.y;return{d:Math.hypot(dx,dy),a:Math.abs(angle(Math.atan2(-dx,dy)-me.yaw)),o:(me.x-s.x)*DIR[s.f][0]+(me.y-s.y)*DIR[s.f][1]}};
 function notice(dt){const half=Math.atan(Math.tan(cam.fov*Math.PI/360)*cam.aspect);for(const s of boards){const r=rel(s);if(r.d<2.2&&r.a<half*.92&&r.o>.4){const t=(seen.get(s.id)||0)+dt;seen.set(s.id,t);if(t>=.7&&t-dt<.7)remember(s.id)}else if(r.d>4)seen.delete(s.id)}}
 function caption(s){if(s===shown)return;shown=s;const c=$('cap');c.hidden=!s;if(s){remember(s.id,true);c.replaceChildren(el('p',{textContent:s.e.訳文}),el('small',{textContent:`${s.e.典籍}　${s.e.章句}　AIによる意訳`}),el('button',{textContent:'店の中へ入る',onclick:()=>enter(s)}))}}
-function pause(dt){if(speed>.05||auto||talk){still=0;caption(null);return}still+=dt;if(still<.45)return;let b=null,bd=1e9;for(const s of boards){{const r=rel(s);if(r.d<2.2&&r.a<.6&&r.o>.4&&r.d<bd){b=s;bd=r.d}}const fx=-Math.sin(me.yaw)*DIR[s.f][0]+Math.cos(me.yaw)*DIR[s.f][1],q=rel(s,...front(s));if(fx<-.75&&q.d<1.3&&q.a<.55&&q.d-1<bd){b=s;bd=q.d-1}}caption(b)}
+// 店の前の説明。スマホでは、長めに立ち止まったときだけ出し、歩くか見回すかしはじめたらすぐ消す
+function pause(dt){const mob=document.body.classList.contains('touch'),i=mob&&input(),go=mob&&(Math.abs(i.f)+Math.abs(i.s)+Math.abs(i.t)+Math.abs(i.p)>.08||Math.abs(me.yaw-py)+Math.abs(me.pitch-pp)>.004);py=me.yaw;pp=me.pitch;
+ if(speed>.05||go||auto||talk){still=0;caption(null);return}still+=dt;if(still<(mob?1.4:.45))return;let b=null,bd=1e9;for(const s of boards){{const r=rel(s);if(r.d<2.2&&r.a<.6&&r.o>.4&&r.d<bd){b=s;bd=r.d}}const fx=-Math.sin(me.yaw)*DIR[s.f][0]+Math.cos(me.yaw)*DIR[s.f][1],q=rel(s,...front(s));if(fx<-.75&&q.d<1.3&&q.a<.55&&q.d-1<bd){b=s;bd=q.d-1}}caption(b)}
 // ---- 犬と置物。押すと反応して、吹き出しで話す
 let talk=null,back=0,asked=-1e9,joy=9;const ray=new THREE.Raycaster(),box2=$('talk'),v3=new THREE.Vector3();
 const spot=(o,up)=>{v3.copy(o.position);v3.y+=o.scale.y*up;v3.project(cam);return[(v3.x+1)/2*cv.clientWidth,(1-v3.y)/2*cv.clientHeight,v3.z]};
@@ -172,13 +174,13 @@ function react(dt){joy+=dt;bt+=dt;for(const b of bits)if(b.visible){const u=b.us
  for(const p of props){const u=p.userData;if(u.t<.6){u.t+=dt;p.scale.y=u.h*(calm||u.t>=.6?1:1+Math.sin(u.t/.6*Math.PI*4)*.09*(1-u.t/.6))}}
  if(talk){talk.left-=dt;if(talk.left<=0)hush();else placeTalk()}}
 // ---- 店の出入り
-const WIKI=await json('../wiki.json'),bookOf=e=>WIKI.books[e.典籍.replace(/（.*?）/g,'').replace(/[0-9０-９].*$/,'')],OUT={N:0,E:-Math.PI/2,S:Math.PI,W:Math.PI/2};let room=null,inside=false,push=0,busyDoor=false;
+const WIKI=await json('../wiki.json'),CTX=await json('../context.json'),bookOf=e=>WIKI.books[e.典籍.replace(/（.*?）/g,'').replace(/[0-9０-９].*$/,'')],OUT={N:0,E:-Math.PI/2,S:Math.PI,W:Math.PI/2};let room=null,inside=false,push=0,busyDoor=false;
 function ahead(){for(const s of boards){const fx=-Math.sin(me.yaw)*DIR[s.f][0]+Math.cos(me.yaw)*DIR[s.f][1];if(fx>-.8)continue;const dx=me.x-s.x,dy=me.y-s.y,o=dx*DIR[s.f][0]+dy*DIR[s.f][1],l=Math.abs(dx*DIR[s.f][1]-dy*DIR[s.f][0]);if(o>.4&&o<.85&&l<.5)return s}return null}
 function tapShop(e){const b=cv.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const h=ray.intersectObjects(fronts)[0];if(!h||h.distance>2.6)return false;enter(h.object.userData.list[h.instanceId]);return true}
 const fade=f=>{busyDoor=true;$('fade').classList.add('on');setTimeout(async()=>{try{await f()}finally{$('fade').classList.remove('on');busyDoor=false}},calm?0:220)};
 async function enter(s){if(!s||inside||busyDoor)return;stopAuto();hush();remember(s.id,true);fade(async()=>{
  if(!room){await Promise.all(['room_props','verse_1','verse_2','r_wood','r_mat','r_brick','r_blue'].map(async n=>{const i=new Image();i.src=`../assets/ready/${n}.webp`;await i.decode();IMG[n]=i}));
-  room=createRoom({el,canvas,tex,sprites:SP,image:n=>IMG[n],font:FONT,ink:INK,rim:RIM,dog:{sit:DF[12][0],jump:DF[14][0]},entries:shops,word:id=>KAKE[id].掛け句,wiki:(s,t)=>WIKI.themes[s+':'+t]??WIKI.themes[t],book:bookOf,go:s=>exit(s),leave:()=>exit(),view})}
+  room=createRoom({el,canvas,tex,sprites:SP,image:n=>IMG[n],font:FONT,ink:INK,rim:RIM,dog:{sit:DF[12][0],jump:DF[14][0]},entries:shops,word:id=>KAKE[id].掛け句,wiki:(s,t)=>WIKI.themes[s+':'+t]??WIKI.themes[t],book:bookOf,context:id=>CTX[id],go:s=>exit(s),leave:()=>exit(),view})}
  caption(null);keys.clear();stick.off();eye.off();$('toast').hidden=true;inside=true;room.open(s);document.body.classList.add('inside');$('place').firstElementChild.textContent=s.e.典籍})}
 // 出ると、店を背にして通りに立つ。to を渡すと、その店の前へ移る
 function exit(to){if(!inside||busyDoor)return;fade(()=>{const s=to||room.shop;room.close();inside=false;document.body.classList.remove('inside');keys.clear();me.x=s.x+DIR[s.f][0];me.y=s.y+DIR[s.f][1];me.yaw=OUT[s.f]+(to?Math.PI:0);me.pitch=0;speed=still=push=0;spotKey='';placeDog(dp,me);dress(999);where(0)})}
@@ -187,6 +189,11 @@ const NAME=(x,y)=>{const k=land.get(key(x,y));if(k==='gate')return'山門';if(k=
 let spotKey='',saved=0;function where(dt){const x=Math.round(me.x),y=Math.round(me.y),k=key(x,y);if(k!==spotKey){spotKey=k;const n=NAME(x,y),b=$('place').firstElementChild;if(b.textContent!==n)b.textContent=n}saved+=dt;if(saved>2){saved=0;store('ku.pos',[+me.x.toFixed(2),+me.y.toFixed(2),+me.yaw.toFixed(2)])}}
 function go(x,y,yaw){if(inside){room.close();inside=false;document.body.classList.remove('inside');spotKey=''}stopAuto();hush();caption(null);me.x=x;me.y=y;me.yaw=yaw;me.pitch=0;placeDog(dp,me);dress(999);$('set').hidden=true;view.focus()}
 $('jump').replaceChildren(el('button',{textContent:'山門',onclick:()=>go(LAY.gate[0]+.6,0,-Math.PI/2)}),...RING.map(d=>el('button',{textContent:d.name,onclick:()=>go(d.streets[0],d.y,d.dir>0?0:Math.PI)})));
+// ---- 音楽。画面に最初に触れたときに流れはじめる（ブラウザの決まりで、開いただけでは鳴らせない）。止めたことは次も覚えておく
+const bgm=new Audio('../assets/sound/bgm.m4a');bgm.loop=true;bgm.preload='none';bgm.volume=.7;let music=load('ku.bgm',true);
+const sound=()=>{music&&!document.hidden?bgm.play().catch(()=>{}):bgm.pause();label()};
+const label=()=>{for(const b of[$('bbgm'),$('bmute')])b.textContent=music?'音を止める':'音を流す'};label();
+$('bbgm').onclick=$('bmute').onclick=()=>{music=!music;store('ku.bgm',music);sound()};for(const t of['pointerup','keydown'])addEventListener(t,e=>{if(music&&bgm.paused&&!e.target.closest?.('#bbgm,#bmute'))sound()});document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm.pause();else if(music&&bgm.currentTime>0)sound()});
 // ---- 設定と知らせ
 let tt;const toast=(s,ms=4200)=>{const t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,ms)};
 $('opts').replaceChildren(...Object.entries(OPT).map(([k,[n,l]])=>{const b=l.map(([v,t])=>el('button',{textContent:t,onclick(){set[k]=v;store('ku.set',set);mark()}})),mark=()=>b.forEach((q,i)=>q.setAttribute('aria-pressed',l[i][0]===set[k]));mark();return el('fieldset',{},el('legend',{textContent:n}),el('div',{className:'row'},...b))}));
@@ -197,6 +204,6 @@ function dogStep(dt){stepDog(dp,me,speed,false,open,dt);dv=dogView(dp,me.x,me.y,
 function tick(dt){if(inside){if(!sheet())room.tick(dt,input(),cam);if(inside){R.render(room.scene,cam);return}}if(busyDoor)speed=0;else if(!sheet()){walk(dt);notice(dt);pause(dt)}else speed=0;dress();where(dt);dogStep(dt);sky.position.x=me.x;sky.position.z=-me.y;bob+=dt*speed*7;cam.position.set(me.x,.42+(calm?0:Math.sin(bob)*.004*Math.min(1,speed)),-me.y);cam.rotation.set(me.pitch+.07,me.yaw,0);for(const p of props){const d=Math.hypot(p.position.x-me.x,p.position.z+me.y);p.visible=d<20&&d>Math.max(.34,p.scale.y*.5)}react(dt);R.render(town,cam)}
 dress(999);tick(.016);$('load').remove();view.focus();toast(document.body.classList.contains('touch')?'左のスティックで歩き、右のスティックで見回します。店に向かって進むと、中へ入れます。':'矢印キーか WASD で歩きます。Shift を押しながら左右で、横へずれます。店に向かって進むと、中へ入れます。',6000);
 let last=performance.now();R.setAnimationLoop(t=>{const dt=clamp((t-last)/1000,.001,.05);last=t;tick(dt)});
-window.__walk={me,enter,exit,room:()=>room,inside:()=>inside,LAY,RING,TOUR,NAME,go,dress,gl:R,live:()=>boards.length,shops,seen,set,cam,path,tick,short,startAuto,stopAuto,auto:()=>auto,hist,askDog,poke,pickAt,spot,dog,props,info:()=>R.info.render};
+window.__walk={me,bgm,enter,exit,room:()=>room,inside:()=>inside,LAY,RING,TOUR,NAME,go,dress,gl:R,live:()=>boards.length,shops,seen,set,cam,path,tick,short,startAuto,stopAuto,auto:()=>auto,hist,askDog,poke,pickAt,spot,dog,props,info:()=>R.info.render};
 }
 main().catch(e=>{const m=$('load');if(m)m.textContent='街を開けませんでした。ページを読み込み直してください。（'+e.message+'）';throw e});
