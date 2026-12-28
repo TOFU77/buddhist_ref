@@ -4,7 +4,9 @@
 
 見つからなかった53句と、判断できなかった49句は、原典にある別の句に替えました。直しが必要だった145句は訂正しました。どちらも `db_81.js`〜`db_94.js` に反映済みです。
 
-2026-12-29 「現代の思想」23句（95-1〜95-23）を足し、句と出典を確かめました。一覧は最後の章にあります。
+2026-12-29 「現代の思想」23句（95-1〜95-23）と、あとから4句（95-24〜95-27）を足し、句と出典を確かめました。一覧は最後の章にあります。
+
+2026-12-29 「中世の思想」12句（96-1〜96-12）を足し、句と出典を確かめました。これも最後の章にあります。
 
 ## 結果（はじめの477句）
 
@@ -336,11 +338,13 @@
 | 94-8 | パラケルスス『七つの弁明』（毒と薬／Septem Defensiones, III (1538)） | Alle Dinge sind Gift, und nichts ohne Gift, allein die Dosis macht, daß ein Ding kein Gift ist | すべてのものは毒であり、毒でないものはない。ただ量だけが、毒でなくする。 | パラケルスス: すべては毒であり、毒なしには何も存在しない。量のみが毒を作る。 |
 | 94-9 | ヤーコブ・ベーメ『アウローラ』（木を見よ／Aurora, Kap. 9） | thue deine Augen auf und gehe zu einem Baume, und siehe denselben an, und besinne dich | 目を開けて、一本の木のところへ行け。その木を見つめて、よく考えよ。 | ヤーコブ・ベーメ: 光の中に闇はない。 |
 
-## 足した23句（現代の思想）
+## 足した27句（現代の思想）
 
 著作権の残る著者が多いので、原文はごく短く引きました。句の字句は、下の出典か、ほかの公開された資料で確かめました。本そのものを通して読んではいません。
 
-- 95-5、95-10、95-13、95-15 の原文の欄は英訳か、英語で行われた講演の文です。元の言語の字句ではありません。
+- 95-5、95-10、95-15 の原文の欄は英訳か、英語で行われた講演の文です。元の言語の字句ではありません。
+- 95-13 は、はじめマルクス『経済学・哲学草稿』の句を置いた。西洋近代にマルクスの句が2つあるので、2026-12-29 にイリイチの句へ替えた。
+- 95-24 は1944年の英語版の本文で確かめた。95-25、95-26、95-27 は、引用の調査、論考、百科事典に引かれた本文で確かめ、本そのものとは照らし合わせていない。95-26 は長い文の途中を略した。
 - 95-14 は本の副題、95-16 は本の目次にある文章の題で、著者の日本語のまま載せています。
 - 95-16 の「生命記憶」は、解剖学者の三木成夫の言葉を杉浦康平が受けたものです。
 
@@ -358,7 +362,7 @@
 | 95-10 | ミシェル・ド・セルトー『日常的実践のポイエティーク』（都市を歩く／L'invention du quotidien (1980), VII） | The act of walking is to the urban system what the speech act is to language | 歩くことと街の関係は、話すことと言葉の関係に等しい。 | [セルトー「都市を歩く」（英訳の抄録）](https://www.taylorfrancis.com/chapters/edit/10.4324/9781351202558-48/spatial-practices-walking-city-michel-de-certeau) |
 | 95-11 | マックス・ウェーバー『社会学の根本概念』（社会的行為／Wirtschaft und Gesellschaft, I §1） | seinem von dem oder den Handelnden gemeinten Sinn nach auf das Verhalten anderer bezogen | 社会的行為とは、行う人の思う意味が、ほかの人のふるまいに向けられている行為である。 | [ウェーバー『経済と社会』第1章第1節（ドイツ語）](https://www.lernhelfer.de/sites/default/files/lexicon/pdf/BWS-POL-0045-05.pdf) |
 | 95-12 | エミール・デュルケーム『自殺論』（アノミー／Le Suicide (1897), II-5） | Une soif inextinguible est un supplice perpétuellement renouvelé. | 癒やしようのない渇きは、たえず新しくなる責め苦である。 | [デュルケーム『自殺論』第2編第5章（フランス語）](https://www.gutenberg.org/ebooks/40489) |
-| 95-13 | マルクス『経済学・哲学草稿』（疎外／Ökonomisch-philosophische Manuskripte (1844)、英訳） | The worker becomes all the poorer the more wealth he produces | 労働者は、富を多く生み出すほど、ますます貧しくなる。 | [マルクス『経済学・哲学草稿』（英訳）](https://www.marxists.org/archive/marx/works/1844/manuscripts/labour.htm) |
+| 95-13 | イヴァン・イリイチ『コンヴィヴィアリティのための道具』（自分で作る自由／Tools for Conviviality (1973), ch. 2） | above all the freedom to make things among which they can live | 人に必要なのは、物を手に入れることだけではない。何よりも、ともに暮らす物を自分で作る自由である。 | [イリイチ『コンヴィヴィアリティのための道具』（英語）](https://arl.human.cornell.edu/linked%20docs/Illich_Tools_for_Conviviality.pdf) |
 | 95-14 | 松岡正剛『知の編集工学』（情報の性質／『知の編集工学』（1996年、朝日新聞社）副題） | （日本語） | 情報は、ひとりでいられない。 | [『知の編集工学』の書評](https://gitanez.seesaa.net/article/107931255.html) |
 | 95-15 | カール・グスタフ・ユング『元型論』（集合的無意識／The Concept of the Collective Unconscious (1936)） | a second psychic system of a collective, universal, and impersonal nature which is identical in all individuals | 個人をこえて、すべての人に等しくある、もう一つの心の仕組みがある。 | [Wikipedia「Collective unconscious」](https://en.wikipedia.org/wiki/Collective_unconscious) |
 | 95-16 | 杉浦康平『多主語的なアジア』（生命記憶／『多主語的なアジア』（2010年、工作舎）章題） | （日本語） | 生命記憶を形にする。 | [工作舎『多主語的なアジア』の紹介](https://www.kousakusha.co.jp/DTL/sugiurakotoba1.html) |
@@ -369,3 +373,31 @@
 | 95-21 | ゲオルク・ジンメル『橋と扉』（橋と扉／Brücke und Tür (1909)） | der Mensch das verbindende Wesen ist, das immer trennen muss | 人は、つなぐ生き物である。いつも分けずにはいられず、分けなければつなぐことができない。 | [ジンメル『橋と扉』（ドイツ語）](https://socio.ch/sim/verschiedenes/1909/bruecke_tuer.htm) |
 | 95-22 | シモーヌ・ヴェイユ（注意／ジョー・ブスケ宛の手紙、1942年4月13日） | L’attention est la forme la plus rare et la plus pure de la générosité. | 注意を向けることは、寛大さの、もっともまれで、もっとも純粋な形である。 | [手紙のいきさつを調べた記事](https://kfitz.info/la-plus-rare-et-la-plus-pure/) |
 | 95-23 | マイケル・ポランニー『暗黙知の次元』（暗黙知／The Tacit Dimension (1966), p. 4） | we can know more than we can tell | 人は、語れるより多くを知ることができる。 | [Wikipedia「Tacit knowledge」](https://en.wikipedia.org/wiki/Tacit_knowledge) |
+| 95-24 | フリードリヒ・ハイエク『隷属への道』（手段の統制／The Road to Serfdom (1944), ch. 7） | it is the control of the means for all our ends | 経済を統制することは、暮らしの一部分だけを統制することではない。私たちのあらゆる目的のための手段を、統制することである。 | [『隷属への道』第7章（英語）](https://archive.org/stream/in.ernet.dli.2015.46585/2015.46585.Road-To-Serfdom_djvu.txt) |
+| 95-25 | ピーター・ドラッカー『マネジメント』（効率と成果／Management (1974), ch. 4, p. 45） | Efficiency is concerned with doing things right. Effectiveness is doing the right things. | 効率とは、物事を正しく行うことである。成果をあげるとは、正しいことを行うことである。 | [Quote Investigator の調査](https://quoteinvestigator.com/?p=439442) |
+| 95-26 | クレイトン・クリステンセン『イノベーションのジレンマ』（優良企業の失敗／The Innovator's Dilemma (1997), Introduction） | Precisely because these firms listened to their customers … they lost their positions of leadership | まさに顧客の声に耳を傾けたからこそ、その企業は先頭の座を失った。 | [デイヴ・ショーの批判的な論考（英語）](https://people.wou.edu/~shawd/innovators-dilemma.html) |
+| 95-27 | ダニエル・カーネマン『ファスト＆スロー』（見えているもの／Thinking, Fast and Slow (2011)） | What You See Is All There Is | 見えているものが、すべてである。 | [Wikipedia「Thinking, Fast and Slow」](https://en.wikipedia.org/wiki/Thinking,_Fast_and_Slow) |
+
+## 足した12句（中世の思想）
+
+時代の舟で、4〜13世紀の西の岸がほとんど空だったので足した句です。本文のページを開き、句と前後の流れを確かめてから、訳文と場面を書きました。
+
+- 96-2、96-7、96-11 はラテン語、96-10 はウンブリアの言葉の原文です。ほかは公有の英訳などから訳したもので、アラビア語、ペルシア語、ヘブライ語の原文とは照らし合わせていません。
+- 96-3 のラービアの祈りは、後の時代に伝えられた言葉です。本人の著作は残っていないので、「後世の伝承」と書きました。
+- 96-3 と 96-4 は Wikiquote、96-10 は Wikipedia に引かれた本文で確かめました。
+- 96-8 の原文の欄は、長い文の一部です。施しの相手は、本文では同じユダヤの民とされています。場面にそう書きました。
+
+| 句 | 典籍と章句（出典） | 原文 | 訳文 | 場面を書くのに読んだもの |
+|---|---|---|---|---|
+| 96-1 | ボエティウス『哲学の慰め』（心と運命／Consolatio Philosophiae, II-4（英訳 James, 1897）） | nothing is wretched, but thinking makes it so | みじめなのは、みじめだと思うからである。心おだやかに受けとめるなら、どんな境遇も幸福である。 | [『哲学の慰め』第2巻（英訳）](https://www.gutenberg.org/ebooks/14328) |
+| 96-2 | ベネディクトゥス『戒律』（手の仕事／Regula Benedicti, 48） | Otiositas inimica est animae | 何もしないでいることは、魂の敵である。 | [ベネディクトゥス『戒律』第48章（ラテン語）](https://www.thelatinlibrary.com/benedict.html) |
+| 96-3 | ラービア（後世の伝承）（愛の祈り／8世紀の人、祈りは後世の伝承（英訳）） | If I worship Thee on account of the fear of Hell, burn me in Hell | 地獄がこわくてあなたを拝むのなら、私を地獄で焼いてください。楽園を望んで拝むのなら、そこから締め出してください。 | [Wikiquote「Rabia of Basra」](https://en.wikiquote.org/wiki/Rabia_Basri) |
+| 96-4 | キンディー『第一哲学について』（真理はどこからでも／al-Falsafa al-ula（英訳 Walzer, 1962）） | We should not be ashamed to acknowledge truth from whatever source it comes to us | 真理は、どこから来たものであっても、認めることを恥じてはならない。たとえ、昔の人々や、よその民から来たものであっても。 | [Wikiquote「Al-Kindi」](https://en.wikiquote.org/wiki/Al-Kindi) |
+| 96-5 | イブン・スィーナー『医学典範』（原因を知る／On Medicine, c. 1020（英訳 Horne, 1917）） | The knowledge of anything … is not acquired or complete unless it is known by its causes | 何ごとも、その原因を知らなければ、知ったことにはならない。 | [イブン・スィーナー「医学について」（英訳）](https://sourcebooks.fordham.edu/source/1020Avicenna-Medicine.asp) |
+| 96-6 | ガザーリー『幸福の錬金術』（自分を知る／Kimiya-yi Sa'adat, 1（英訳 Field, 1910）） | if thou knowest not thyself how canst thou know anything else? | あなた自身よりも、あなたに近いものはない。自分を知らないで、どうしてほかのものを知ることができよう。 | [『幸福の錬金術』第1章（英訳）](https://www.sacred-texts.com/isl/tah/tah05.htm) |
+| 96-7 | アンセルムス『プロスロギオン』（信と理解／Proslogion, 1） | Neque enim quaero intelligere ut credam, sed credo ut intelligam. | 信じるために理解しようとするのではない。理解するために、私は信じる。 | [『プロスロギオン』第1章（ラテン語）](https://www.thelatinlibrary.com/anselmproslogion.html) |
+| 96-8 | マイモニデス『ミシュネー・トーラー』（施しの八つの位／貧者への贈り物 10:7（英訳）） | so that his hand will be fortified so that he will not have to ask others | 施しのいちばん高い位は、貧しくなった人に、贈り物や貸し付け、共同の仕事や働き口によって、人に求めずにすむ力をつけることである。 | [『ミシュネー・トーラー』貧者への贈り物 第10章（英訳）](https://www.sefaria.org/Mishneh_Torah%2C_Gifts_to_the_Poor.10.7) |
+| 96-9 | イブン・アラビー『タルジュマーン・アル・アシュワーク』（あらゆる形の心／第11歌（英訳 Nicholson, 1911）） | My heart has become capable of every form | 私の心は、あらゆる形を受け入れるようになった。かもしかの牧場にも、修道士の僧院にも、偶像の神殿にも、巡礼のカアバにもなる。 | [イブン・アラビーの詩 第11歌（英訳）](https://www.sacred-texts.com/isl/taa/taa14.htm) |
+| 96-10 | アッシジのフランチェスコ『太陽の賛歌』（姉妹なる水／Cantico di frate Sole, 13世紀） | Laudato si, mi Signore, per sor'Acqua | たたえられよ、私の主よ、姉妹なる水によって。水はたいそう役に立ち、つつましく、尊く、清らかである。 | [Wikipedia「Canticle of the Sun」](https://en.wikipedia.org/wiki/Canticle_of_the_Sun) |
+| 96-11 | トマス・アクィナス『神学大全』（恵みと自然／Summa Theologiae, I, q.1, a.8） | gratia non tollat naturam, sed perficiat | 恵みは自然を取り去らず、かえって完成させる。 | [『神学大全』第1部第1問（ラテン語）](https://www.corpusthomisticum.org/sth1001.html) |
+| 96-12 | ルーミー『精神的マスナヴィー』（葦笛の歌／Masnavi, I（英訳 Whinfield, 1898）） | Hearken to the reed-flute, how it complains, Lamenting its banishment from its home | 葦笛の嘆きを聞け。ふるさとの葦原から切り離されてから、私の音色は人々の涙をさそってきた。 | [『マスナヴィー』第1巻 序歌（英訳）](https://www.sacred-texts.com/isl/masnavi/msn01.htm) |

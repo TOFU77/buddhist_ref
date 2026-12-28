@@ -15,17 +15,19 @@
  <section id="info" hidden aria-live="polite"></section>
  <nav id="roombar" hidden aria-label="店の中"></nav>
  <section id="fly" hidden aria-label="気球から店を探す"></section>
+ <section id="sail" aria-label="時代を選ぶ" hidden></section>
  <div id="fade" aria-hidden="true"></div>
  <nav id="bar"><button id="bmute" aria-label="音を流す" title="音を流す"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="bauto" aria-pressed="false">おまかせ<span>で歩く</span></button></nav>
  <section class="sheet" id="set" hidden aria-label="歩き方"><header><h2>歩き方</h2><button data-close>閉じる</button></header><div id="opts"></div>
   <fieldset><legend>音楽</legend><div class="row"><button id="bbgm">音を流す</button></div></fieldset>
   <fieldset><legend>気球</legend><div class="row"><button id="ride">気球に乗る</button></div><p>街の上から、街区と思想の両方で店を探し、その前へ降ります。小広場の気球を押しても乗れます。</p></fieldset>
   <fieldset><legend>地下街</legend><div class="row"><button id="dive">地下街へ降りる</button></div><p>思想ごとの屋台が、仏教・東洋・西洋・近現代に分かれて並びます。店の本棚と、小広場の階段からも降りられます。</p></fieldset>
+  <fieldset><legend>時代の舟</legend><div class="row"><button id="sailb">時代の舟に乗る</button></div><p>前6世紀から現在までの川を下ります。左の岸にインドから東、右の岸にペルシアから西の、同じころの言葉が並びます。小広場の船着き場からも乗れます。</p></fieldset>
   <p>同じ句でも、歩く速さで残り方が変わります。歩いたあとで犬を押すと、通ってきた言葉を新しい順に話します。</p>
   <p class="credit">© 2026 福田徹 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ja" target="_blank" rel="license noopener noreferrer">CC BY-NC 4.0</a><br>句の選び方と並べ方、街並みでの見せ方に適用します。句の原典、Wikipedia の文章、書体、音楽など、出典元や第三者の権利は含みません。</p></section>
  <p id="load" role="status">街を組み立てています。</p>
 </div>
 <script>window.onerror=m=>{const e=document.getElementById('load');if(e)e.textContent='街を開けませんでした。（'+m+'）'}</script>
-<script src="../../db_81.js"></script><script src="../../db_82.js"></script><script src="../../db_83.js"></script><script src="../../db_84.js"></script><script src="../../db_85.js"></script><script src="../../db_86.js"></script><script src="../../db_87.js"></script><script src="../../db_88.js"></script><script src="../../db_89.js"></script><script src="../../db_90.js"></script><script src="../../db_91.js"></script><script src="../../db_92.js"></script><script src="../../db_93.js"></script><script src="../../db_94.js"></script><script src="../../db_95.js"></script>
+<script src="../../db_81.js"></script><script src="../../db_82.js"></script><script src="../../db_83.js"></script><script src="../../db_84.js"></script><script src="../../db_85.js"></script><script src="../../db_86.js"></script><script src="../../db_87.js"></script><script src="../../db_88.js"></script><script src="../../db_89.js"></script><script src="../../db_90.js"></script><script src="../../db_91.js"></script><script src="../../db_92.js"></script><script src="../../db_93.js"></script><script src="../../db_94.js"></script><script src="../../db_95.js"></script><script src="../../db_96.js"></script>
 <script type="module" src="walk.js"></script>
 </body></html>

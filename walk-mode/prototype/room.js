@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 const R=2.4,HI=2.9,EYE=1.42,TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>a-TAU*Math.round(a/TAU);
 // 宗派ごとの床と腰壁、句の全文を掛ける枠（verse の番号）
-const FLOOR=['r_wood','r_mat','r_mat','r_mat','r_wood','r_mat','r_brick','r_brick','r_brick','r_mat','r_wood','r_blue','r_brick','r_wood','r_blue'],DADO=['w_board','w_timber','w_timber','w_timber','w_board','w_board','w_stone','r_blue','w_timber','w_board','w_board','w_stone','w_brick','w_stone','w_timber'];
-const STAND=[[11,3],[14,15],[11,2]],SIDE=[[7,13],[8,12],[5,12],[9,2],[7,12],[9,13],[4,13],[7,12],[8,13],[5,2],[9,12],[4,2],[4,15],[7,15],[5,15]];
+const FLOOR=['r_wood','r_mat','r_mat','r_mat','r_wood','r_mat','r_brick','r_brick','r_brick','r_mat','r_wood','r_blue','r_brick','r_wood','r_blue','r_brick'],DADO=['w_board','w_timber','w_timber','w_timber','w_board','w_board','w_stone','r_blue','w_timber','w_board','w_board','w_stone','w_brick','w_stone','w_timber','w_board'];
+const STAND=[[11,3],[14,15],[11,2]],SIDE=[[7,13],[8,12],[5,12],[9,2],[7,12],[9,13],[4,13],[7,12],[8,13],[5,2],[9,12],[4,2],[4,15],[7,15],[5,15],[6,13]];
 
 export function createRoom({el,canvas,tex,sprites:SP,image,font,ink,rim,dog,entries,word,school,wiki,book,context,go,leave,down,view}){
  const scene=new THREE.Scene(),keep=new Map(),once=(k,f)=>{if(!keep.has(k))keep.set(k,f());return keep.get(k)},$=i=>document.getElementById(i),info=$('info'),bar=$('roombar');

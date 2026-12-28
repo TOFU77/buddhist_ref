@@ -38,9 +38,9 @@ window.DB_95 = {
     {id:"95-12",典籍:"エミール・デュルケーム『自殺論』",章句:"アノミー",出典ID:"Le Suicide (1897), II-5",
      原文:"Une soif inextinguible est un supplice perpétuellement renouvelé.",
      訳文:"癒やしようのない渇きは、たえず新しくなる責め苦である。",主題:"欲望・規範・苦",cats:[0,5,12]},
-    {id:"95-13",典籍:"マルクス『経済学・哲学草稿』",章句:"疎外",出典ID:"Ökonomisch-philosophische Manuskripte (1844)、英訳",
-     原文:"The worker becomes all the poorer the more wealth he produces",
-     訳文:"労働者は、富を多く生み出すほど、ますます貧しくなる。",主題:"労働・疎外・富",cats:[5,4]},
+    {id:"95-13",典籍:"イヴァン・イリイチ『コンヴィヴィアリティのための道具』",章句:"自分で作る自由",出典ID:"Tools for Conviviality (1973), ch. 2",
+     原文:"above all the freedom to make things among which they can live",
+     訳文:"人に必要なのは、物を手に入れることだけではない。何よりも、ともに暮らす物を自分で作る自由である。",主題:"道具・自由・自律",cats:[5,3,12]},
     {id:"95-14",典籍:"松岡正剛『知の編集工学』",章句:"情報の性質",出典ID:"『知の編集工学』（1996年、朝日新聞社）副題",
      訳文:"情報は、ひとりでいられない。",日本語:1,主題:"情報・編集・つながり",cats:[11,3]},
     {id:"95-15",典籍:"カール・グスタフ・ユング『元型論』",章句:"集合的無意識",出典ID:"The Concept of the Collective Unconscious (1936)",
@@ -68,6 +68,18 @@ window.DB_95 = {
      訳文:"注意を向けることは、寛大さの、もっともまれで、もっとも純粋な形である。",主題:"注意・慈愛・他者",cats:[7,3,8]},
     {id:"95-23",典籍:"マイケル・ポランニー『暗黙知の次元』",章句:"暗黙知",出典ID:"The Tacit Dimension (1966), p. 4",
      原文:"we can know more than we can tell",
-     訳文:"人は、語れるより多くを知ることができる。",主題:"暗黙知・知・身体",cats:[11,7]}
+     訳文:"人は、語れるより多くを知ることができる。",主題:"暗黙知・知・身体",cats:[11,7]},
+    {id:"95-24",典籍:"フリードリヒ・ハイエク『隷属への道』",章句:"手段の統制",出典ID:"The Road to Serfdom (1944), ch. 7",
+     原文:"it is the control of the means for all our ends",
+     訳文:"経済を統制することは、暮らしの一部分だけを統制することではない。私たちのあらゆる目的のための手段を、統制することである。",主題:"経済・自由・支配",cats:[5,6]},
+    {id:"95-25",典籍:"ピーター・ドラッカー『マネジメント』",章句:"効率と成果",出典ID:"Management (1974), ch. 4, p. 45",
+     原文:"Efficiency is concerned with doing things right. Effectiveness is doing the right things.",
+     訳文:"効率とは、物事を正しく行うことである。成果をあげるとは、正しいことを行うことである。",主題:"経営・効率",cats:[5,8]},
+    {id:"95-26",典籍:"クレイトン・クリステンセン『イノベーションのジレンマ』",章句:"優良企業の失敗",出典ID:"The Innovator's Dilemma (1997), Introduction",
+     原文:"Precisely because these firms listened to their customers … they lost their positions of leadership",
+     訳文:"まさに顧客の声に耳を傾けたからこそ、その企業は先頭の座を失った。",主題:"技術・因果",cats:[10,5]},
+    {id:"95-27",典籍:"ダニエル・カーネマン『ファスト＆スロー』",章句:"見えているもの",出典ID:"Thinking, Fast and Slow (2011)",
+     原文:"What You See Is All There Is",
+     訳文:"見えているものが、すべてである。",主題:"思考・思い込み",cats:[0,11]}
   ]
 };

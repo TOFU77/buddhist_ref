@@ -1,6 +1,6 @@
 // 気球。上空から街区と思想の2つの条件で店を探し、選んだ店の前に降りる
 import * as THREE from 'three';
-export const SCH=['初期仏教','北伝初期','大乗共通','大乗高僧','密教','禅','新約聖書','コーラン','ギーター','論語・孟子ほか','老子・荘子ほか','西洋古典','西洋近代','西洋異端','現代の思想'];
+export const SCH=['初期仏教','北伝初期','大乗共通','大乗高僧','密教','禅','新約聖書','コーラン','ギーター','論語・孟子ほか','老子・荘子ほか','西洋古典','西洋近代','西洋異端','現代の思想','中世の思想'];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export function createSky({shops,ring,dir,town,cam,view,me,el,tex,canvas,cut,icons,font,ink,calm,word,work,dog,dogMat,onLand,onHome}){
 const box=document.getElementById('fly'),basic=o=>new THREE.MeshBasicMaterial(o),xs=shops.map(s=>s.x),ys=shops.map(s=>s.y),lim=[Math.min(...xs)-4,Math.max(...xs)+4,Math.min(...ys)-8,Math.max(...ys)+3];
@@ -35,7 +35,7 @@ function draw(){const all=cat===null&&sch===null,n=match(cat,sch).length;
  A.l.forEach((q,i)=>{const c=match(i,sch).length;q.b.disabled=!c;q.b.setAttribute('aria-pressed',cat===i);q.c.textContent=c||'収録なし'});B.l.forEach((q,i)=>{const c=match(cat,i).length;q.b.disabled=!c;q.b.setAttribute('aria-pressed',sch===i);q.c.textContent=c||'収録なし'});tags.forEach(t=>t.paint(t.d.id===cat));
  box.classList.toggle('chosen',!!pick);
  if(pick){head.replaceChildren(el('p',{},el('b',{textContent:word(pick.id)}),el('span',{textContent:`${pick.e.典籍}　${CN[pick.z]}の街区`})));body.replaceChildren(button('この店の前へ降りる',()=>land(pick),{className:'go'}),button('ほかの店を見る',clear))}
- else{const say=all?'街区か思想を選ぶと、店に光が立ちます。':`${[cat===null?'':CN[cat],sch===null?'':SCH[sch]].filter(Boolean).join(' と ')}: ${n}軒${cat!==null&&lit.some(s=>s.z!==cat)?'。細い光は、別の街区に建つ店です。':''}`;
+ else{const say=all?'街区か思想を選ぶと、店に光が立ちます。景色を押すと、そこへ飛びます。':`${[cat===null?'':CN[cat],sch===null?'':SCH[sch]].filter(Boolean).join(' と ')}: ${n}軒${cat!==null&&lit.some(s=>s.z!==cat)?'。細い光は、別の街区に建つ店です。':''}`;
   head.replaceChildren(el('p',{textContent:say}),...all?[]:[button('選び直す',()=>find(null,null))],button('元の場所へ戻る',home));
   const l=[...lit].sort((a,b)=>(cat!==null&&(b.z===cat)-(a.z===cat))||Math.hypot(a.x-me.x,a.y-me.y)-Math.hypot(b.x-me.x,b.y-me.y)),m=more?l:l.slice(0,8);body.replaceChildren(...m.map(s=>button([el('b',{textContent:word(s.id)}),el('span',{textContent:work(s.e)})],()=>choose(s))),...l.length>m.length?[button(`ほか${l.length-m.length}軒`,()=>{more=true;draw()})]:[]);body.scrollLeft=0}
  lens()}
@@ -60,10 +60,8 @@ function tap(px,py){if(f?.phase!=='fly')return;
  for(const t of[...tags].reverse()){const p=screen(t.x,3.6,t.y);if(p&&Math.abs(px-p[0])<t.w/2&&Math.abs(py-p[1])<Math.max(22,t.h/2)){find(cat===t.d.id?null:t.d.id,sch!==null&&!match(t.d.id,sch).length?null:sch);return}}
  let b=null,m=26;for(const s of lit){const[x,y]=at(s),a=screen(x,.4,y),c=screen(x,2.8,y);if(!a||!c)continue;const q=clamp(((px-a[0])*(c[0]-a[0])+(py-a[1])*(c[1]-a[1]))/((c[0]-a[0])**2+(c[1]-a[1])**2||1),0,1),d=Math.hypot(px-a[0]-q*(c[0]-a[0]),py-a[1]-q*(c[1]-a[1]));if(d<m){m=d;b=s}}if(b){choose(b);return}
  const g=ground(px,py);if(!g)return;b=null;m=.75;for(const s of shops){const d=Math.hypot(s.x-g[0],s.y-g[1]+.3);if(d<m){m=d;b=s}}if(b)choose(b);else drift(...g)}
-// マウスは見る向きを変える。地上のドラッグと同じ向きと速さ
+// マウスでも指でも、ドラッグは見る向きを変える。地上と同じ向きと速さ。飛ぶ先は、景色を押して決める
 function look(dx,dy){if(f?.phase!=='fly')return;f.north=f.level=false;me.yaw+=dx*2.4;me.pitch=clamp(me.pitch+dy*1.6,-.5,.6)}
-// 指は地面をつかんで動かす。空ではスティックを出さないので、これが飛ぶ手段になる
-function drag(x0,y0,x1,y1){if(f?.phase!=='fly')return;const a=ground(x0,y0),b=ground(x1,y1);if(!a||!b)return;const dx=clamp(a[0]-b[0],-6,6),dy=clamp(a[1]-b[1],-6,6);f.goal=null;f.v=[0,0];me.x=clamp(me.x+dx,lim[0],lim[1]);me.y=clamp(me.y+dy,lim[2]-9,lim[3])}
 // コントローラと Enter: いちばん近い光を選び、もう一度押すと降りる
 function act(){if(f?.phase!=='fly')return;if(pick){land(pick);return}const[a,b]=fwd(),x=me.x+a*f.want*.8,y=me.y+b*f.want*.8,l=lit.length?lit:shops;choose(l.reduce((p,s)=>Math.hypot(s.x-x,s.y-y)<Math.hypot(p.x-x,p.y-y)?s:p))}
 function back(){if(f?.phase!=='fly')return;if(pick)clear();else if(cat!==null||sch!==null)find(null,null);else home()}
@@ -86,4 +84,4 @@ function step(dt,t,i){const go=Math.abs(i.f)>.05||Math.abs(i.s)>.05;let[a,b]=fwd
  return up}
 // 真下にいちばん近い街区
 const place=()=>tags.reduce((p,t)=>Math.hypot(t.x-me.x,t.y-me.y)<Math.hypot(p.x-me.x,p.y-me.y)?t:p).d.name+'の上空';
-return{place,board,step,tap,drag,look,act,back,next,lens,find,choose,land,home,on:()=>!!f,falling:()=>f?.phase==='down',state:()=>({cat,sch,pick,lit,...f})}}
+return{place,board,step,tap,look,act,back,next,lens,find,choose,land,home,on:()=>!!f,falling:()=>f?.phase==='down',state:()=>({cat,sch,pick,lit,...f})}}

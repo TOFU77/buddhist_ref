@@ -4,9 +4,9 @@ import * as THREE from 'three';
 import {createDog,placeDog,stepDog,dogView} from './dog.js';
 const P=2.15,PITCH=2.3,HI=2.55,EYE=.62,AISLE=.82,TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>a-TAU*Math.round(a/TAU);
 // 屋台の番号は思想の番号。左右の列に、広場に近い順で並べる。wall は壁の柄、cat は階段が通じる街区
-export const ZONES=[{name:'仏教',d:[0,1],rows:[[0,2,4],[1,3,5]],wall:'u_wave',cat:8},{name:'東洋',d:[1,0],rows:[[9,8],[10,7]],wall:'u_geo',cat:5},{name:'近現代',d:[0,-1],rows:[[12],[14]],wall:'u_leaf',cat:2},{name:'西洋',d:[-1,0],rows:[[11,6],[13]],wall:'u_line',cat:0}];
+export const ZONES=[{name:'仏教',d:[0,1],rows:[[0,2,4],[1,3,5]],wall:'u_wave',cat:8},{name:'東洋',d:[1,0],rows:[[9,8],[10,7]],wall:'u_geo',cat:5},{name:'近現代',d:[0,-1],rows:[[12],[14]],wall:'u_leaf',cat:2},{name:'西洋',d:[-1,0],rows:[[11,6],[13,15]],wall:'u_line',cat:0}];
 export const ART=['under_props','icon_cat','u_floor','u_wave','u_geo','u_leaf','u_line','sky_under'];
-const GOODS=[4,5,4,11,9,10,4,7,5,5,4,7,6,10,6]; // 屋台の脇に置く道具（under_props の番号）
+const GOODS=[4,5,4,11,9,10,4,7,5,5,4,7,6,10,6,6]; // 屋台の脇に置く道具（under_props の番号）
 const EYES=ZONES.map(z=>Math.atan2(-z.d[0],z.d[1]));
 
 // ---- 問題意識の数え方。どの思想でも真理・修行・倫理・救済が多いので、街全体の割合とくらべて目立つものを選ぶ
