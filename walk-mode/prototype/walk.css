@@ -24,7 +24,7 @@ button:focus-visible{outline:3px solid #c49853;outline-offset:2px}
 fieldset{border:0;padding:0;margin:14px 0}legend{font-weight:700;padding:0;margin-bottom:6px}
 .row{display:flex;flex-wrap:wrap;gap:8px}.row button{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--deep)}
 .row [aria-pressed=true]{background:var(--teal);color:#fff}
-#load{position:absolute;inset:0;margin:0;display:grid;place-items:center;text-align:center;background:var(--deep);color:var(--paper);z-index:9;padding:24px}
+#load{position:absolute;inset:0;margin:0;display:grid;place-items:center;text-align:center;background:var(--deep);color:var(--paper);z-index:9;padding:24px}#load button{margin-top:14px;background:var(--teal)}
 #talk{position:absolute;width:max-content;max-width:min(420px,calc(100% - 24px));background:var(--paper);border:3px solid var(--deep);border-radius:12px;padding:10px 14px;z-index:5;pointer-events:none}
 #talk b{display:block;font-size:16px;line-height:1.6}#talk p{margin:6px 0 0;font-size:16px;line-height:1.65}#talk small{display:block;margin-top:4px;font-size:13px;color:var(--deep)}
 #talk.tail::after{content:"";position:absolute;left:var(--x);bottom:-10px;width:14px;height:14px;background:var(--paper);border:solid var(--deep);border-width:0 3px 3px 0;transform:translateX(-50%) rotate(45deg)}

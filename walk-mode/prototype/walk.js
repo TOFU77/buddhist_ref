@@ -18,11 +18,12 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 const OPT={speed:['歩く速さ',[[.6,'ゆっくり（0.6）'],[.8,'ふつう（0.8）'],[1.1,'速め（1.1）'],[1.5,'かなり速い（1.5）']]]};
 const set={speed:.8,...load('ku.set',{})};
 async function main(){
-const json=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()});
+// 更新の直後に、古い位置の一覧と新しい絵が混ざらないよう、一覧は毎回新しいかを確かめる
+const json=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()});
 const ART=['facade_1','facade_2','facade_3','facade_4','facade_5','back','landmarks','props','dog','sand','moss','pond','plank','grass','dirt','w_brick','w_timber','w_white','w_stone','w_tile','w_hedge','w_board','sky_mountain','transport','icons','ox_cart'];
 // 看板の字は絵に描くので、書体を読み終えてから始める（読めなければ端末の明朝体で進む）
 await Promise.race([Promise.allSettled([400,700].map(w=>document.fonts.load(`${w} 20px "Machi Mincho"`,'句'))),new Promise(r=>setTimeout(r,8000))]);
-const [LAY,KAKE,SP,...im]=await Promise.all([json('../layout/town-layout.json'),json('../kakeku.json'),json('../assets/ready/sprites.json'),...ART.map(async n=>{const i=new Image();i.src=`../assets/ready/${n}.webp`;await i.decode();return i})]);
+let got=0;const [LAY,KAKE,SP,...im]=await Promise.all([json('../layout/town-layout.json'),json('../kakeku.json'),json('../assets/ready/sprites.json'),...ART.map(async n=>{const i=new Image();i.src=`../assets/ready/${n}.webp`;await i.decode();loadStep(++got,ART.length);return i})]);
 const IMG=Object.fromEntries(ART.map((n,i)=>[n,im[i]])),ENT={};for(let d=81;d<=96;d++)for(const e of window['DB_'+d].entries)ENT[e.id]={...e,s:d-81};
 // ---- 地図。道の種類と、街区の並び（山門から時計回り）
 const PATHS=LAY.paths,path=new Map(PATHS.map(([x,y,k])=>[key(x,y),k])),shops=LAY.shops.map(([x,y,f,id,z,,era],i)=>{const e=ENT[id];return{i,x,y,f,id,e,z,era,k:KAKE[id].掛け句,bx:x+DIR[f][0]*.46,by:y+DIR[f][1]*.46,s:e.s}}),shopAt=new Set(shops.map(s=>key(s.x,s.y)));
@@ -255,4 +256,4 @@ dress(999);tick(.016);$('load').remove();view.focus();toast(document.body.classL
 let last=performance.now();R.setAnimationLoop(t=>{const dt=clamp((t-last)/1000,.001,.05);last=t;tick(dt)});
 window.__walk={pil,sail,river:()=>river,land,ok,FAR,dive,rise,under:()=>under,me,bgm,air,board,enter,exit,room:()=>room,inside:()=>inside,LAY,RING,TOUR,NAME,go,dress,gl:R,live:()=>boards.length,shops,seen,set,cam,path,tick,short,startAuto,stopAuto,auto:()=>auto,hist,askDog,poke,pickAt,spot,dog,props,info:()=>R.info.render};
 }
-main().catch(e=>{const m=$('load');if(m)m.textContent='街を開けませんでした。ページを読み込み直してください。（'+e.message+'）';throw e});
+main().catch(e=>{loadFail(e.message);throw e});

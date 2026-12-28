@@ -30,7 +30,12 @@
   <p class="credit">© 2026 福田徹 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ja" target="_blank" rel="license noopener noreferrer">CC BY-NC 4.0</a><br>句の選び方と並べ方、街並みでの見せ方に適用します。句の原典、Wikipedia の文章、書体、音楽など、出典元や第三者の権利は含みません。</p></section>
  <p id="load" role="status">街を組み立てています。</p>
 </div>
-<script>window.onerror=m=>{const e=document.getElementById('load');if(e)e.textContent='街を開けませんでした。（'+m+'）'}</script>
+<script>
+// 読み込みの表示。進み具合を出し、15秒進まないときと、開けなかったときは、読み込み直すボタンを出す
+{let t,dead;const say=(m,again)=>{const e=document.getElementById('load');clearTimeout(t);if(!e)return;const s=document.createElement('span');s.textContent=m;e.replaceChildren(s);if(again){const b=document.createElement('button');b.textContent='読み込み直す';b.onclick=()=>location.reload();s.append(document.createElement('br'),b)}};
+const slow=()=>{t=setTimeout(()=>say('読み込みに時間がかかっています。このまま待つか、読み込み直してください。',1),15000)};
+window.loadStep=(n,all)=>{if(dead)return;say('街を組み立てています。'+(all?n+'／'+all:''));slow()};window.loadFail=m=>{dead=1;say('街を開けませんでした。（'+m+'）',1)};window.onerror=m=>loadFail(m);loadStep()}
+</script>
 <script src="../../db_81.js"></script><script src="../../db_82.js"></script><script src="../../db_83.js"></script><script src="../../db_84.js"></script><script src="../../db_85.js"></script><script src="../../db_86.js"></script><script src="../../db_87.js"></script><script src="../../db_88.js"></script><script src="../../db_89.js"></script><script src="../../db_90.js"></script><script src="../../db_91.js"></script><script src="../../db_92.js"></script><script src="../../db_93.js"></script><script src="../../db_94.js"></script><script src="../../db_95.js"></script><script src="../../db_96.js"></script>
-<script type="module" src="walk.js"></script>
+<script type="module" src="walk.js" onerror="loadFail('部品を読み込めませんでした')"></script>
 </body></html>
