@@ -4,7 +4,7 @@
 import struct, sys, zlib, shutil
 from pathlib import Path
 HERE = Path(__file__).resolve().parent; ROOT = HERE.parent.parent; SRC = Path(sys.argv[1]); OUT = HERE/'fonts'; OUT.mkdir(exist_ok=True)
-files = [*ROOT.glob('db_*.js'), HERE.parent/'kakeku.json', HERE.parent/'layout/town-layout.json', *(HERE.parent/'prototype').glob('*.js'), HERE.parent/'prototype/index.html']
+files = [*ROOT.glob('db_*.js'), HERE.parent/'kakeku.json', HERE.parent/'wiki.json', HERE.parent/'layout/town-layout.json', *(HERE.parent/'prototype').glob('*.js'), HERE.parent/'prototype/index.html']
 need = {ord(c) for f in files for c in f.read_text(encoding='utf-8')} | set(range(32, 127)) | set(range(0x3041, 0x30ff)) | set(range(0xff01, 0xff5f)); need = {c for c in need if c >= 32}
 def u16(b, o): return struct.unpack_from('>H', b, o)[0]
 def u32(b, o): return struct.unpack_from('>I', b, o)[0]

@@ -1,10 +1,10 @@
-# raw/ の原本から、第1段階の試作で使う絵と、切り出し位置の一覧 sprites.json を ready/ に作る。py walk-mode/assets/prepare.py
-# 12色への減色はまだしていない（第2段階で行う）。dog.webp は univ-dept-browse/assets/mascot/dog/ の写し
+# raw/ の原本から、街と店の中で使う絵と、切り出し位置の一覧 sprites.json を ready/ に作る。py walk-mode/assets/prepare.py
+# 12色への減色はまだしていない。dog.webp は univ-dept-browse/assets/mascot/dog/ の写し
 import json, pathlib
 import numpy as np
 from PIL import Image
 H = pathlib.Path(__file__).resolve().parent; RAW, OUT = H/'raw', H/'ready'; OUT.mkdir(exist_ok=True)
-GRID = {'facade_1': (2, 2), 'facade_2': (2, 2), 'facade_3': (2, 2), 'facade_4': (2, 2), 'back': (2, 2), 'landmarks': (2, 2), 'props': (4, 4), 'verse_1': (4, 2), 'verse_2': (4, 2)}
+GRID = {'facade_1': (2, 2), 'facade_2': (2, 2), 'facade_3': (2, 2), 'facade_4': (2, 2), 'back': (2, 2), 'landmarks': (2, 2), 'props': (4, 4), 'room_props': (4, 4), 'verse_1': (4, 2), 'verse_2': (4, 2)}
 BED = np.array([190, 210, 179]); M = {}
 def cuts(al, k, c, ax):   # 升目の境目を、絵のない列（行）に寄せる
     p = al.sum(ax); o = [0]
@@ -48,7 +48,7 @@ def seamless(t, b=48):   # 端どうしを重ねて、並べたときの継ぎ�
     for _ in (0, 1):
         w = t.shape[1]; f = np.linspace(0, 1, b)[None, :, None]; o = t[:, :w-b].copy(); o[:, :b] = t[:, :b]*f+t[:, w-b:]*(1-f); t = o.transpose(1, 0, 2)
     return t.clip(0, 255).astype('uint8')
-for f, N in {'tiles_1': ('sand', 'moss', 'pond', 'plank'), 'tiles_2': ('dirt', 'grass', '', ''), 'wall_1': ('w_brick', 'w_timber', 'w_white', 'w_stone'), 'wall_2': ('w_tile', 'w_thatch', 'w_hedge', 'w_board')}.items():
+for f, N in {'tiles_1': ('sand', 'moss', 'pond', 'plank'), 'tiles_2': ('dirt', 'grass', '', ''), 'wall_1': ('w_brick', 'w_timber', 'w_white', 'w_stone'), 'wall_2': ('w_tile', 'w_thatch', 'w_hedge', 'w_board'), 'room_tiles': ('r_wood', 'r_mat', 'r_brick', 'r_blue')}.items():
     a = np.array(Image.open(RAW/f'{f}.png').convert('RGB')); c = a.shape[0]//2
     for i, n in enumerate(N):
         if n: t = a[i//2*c+7:(i//2+1)*c-7, i % 2*c+7:(i % 2+1)*c-7]; Image.fromarray(seamless(t) if n in ('sand', 'moss', 'pond', 'dirt', 'grass', 'w_hedge') else t).resize((512, 512), Image.LANCZOS).save(OUT/f'{n}.webp', quality=86, method=4)
