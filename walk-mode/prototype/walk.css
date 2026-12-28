@@ -46,18 +46,21 @@ fieldset{border:0;padding:0;margin:14px 0}legend{font-weight:700;padding:0;margi
 #info .more{font:inherit;border:0;cursor:pointer}
 /* 気球の画面。下の枠で街区と思想を選ぶ */
 .flying #bar,.flying .stick,.flying #cap{display:none}
-#fly,#sail{position:absolute;left:12px;right:12px;bottom:12px;max-width:1100px;margin:0 auto;padding:10px 14px;background:var(--paper);border:3px solid var(--deep);border-radius:12px;z-index:4}
-:is(#fly,#sail) header{display:flex;flex-wrap:wrap;align-items:center;gap:8px}:is(#fly,#sail) header p{flex:1 1 220px;margin:0;font-size:16px;line-height:1.5}:is(#fly,#sail) header p b{display:block;font-size:19px}:is(#fly,#sail) header p span{color:var(--deep);font-size:15px}
+#fly,#sail,#pil{position:absolute;left:12px;right:12px;bottom:12px;max-width:1100px;margin:0 auto;padding:10px 14px;background:var(--paper);border:3px solid var(--deep);border-radius:12px;z-index:4}
+:is(#fly,#sail,#pil) header{display:flex;flex-wrap:wrap;align-items:center;gap:8px}:is(#fly,#sail,#pil) header p{flex:1 1 220px;margin:0;font-size:16px;line-height:1.5}:is(#fly,#sail,#pil) header p b{display:block;font-size:19px}:is(#fly,#sail,#pil) header p span{color:var(--deep);font-size:15px}
 .pick{display:flex;align-items:center;gap:10px;margin-top:8px}.pick>b{flex:0 0 2.2em;font-size:15px}.chips,.found{display:flex;gap:6px;overflow-x:auto;padding:3px;touch-action:pan-x;scrollbar-width:thin}
 .chips button{display:grid;grid-template-columns:30px auto;column-gap:7px;align-items:center;flex-shrink:0;text-align:left;padding:4px 11px 4px 7px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--deep);line-height:1.25}
 .chips i{grid-row:span 2;width:30px;height:30px;background:url(../assets/ready/icons.webp) 0 0/480px 60px}.chips span{font-size:15px;white-space:nowrap}.chips small{font-size:13px;color:var(--deep)}
 .chips [aria-pressed=true]{background:var(--teal);color:#fff}.chips [aria-pressed=true] small{color:#fff}.chips button:disabled{background:var(--paper);color:var(--deep);box-shadow:inset 0 0 0 1px #8a9a90;cursor:default}.chips button:disabled i{opacity:.4}
 .found{margin-top:8px}.found:empty{display:none}.found button{flex-shrink:0;text-align:left;line-height:1.35}.found b,.found span{display:block;white-space:nowrap}.found span{font-size:13px}.found .go{background:var(--teal)}
 #fly.chosen .pick{display:none}
-@media(max-width:700px){#fly,#sail{left:6px;right:6px;bottom:6px;padding:8px 10px}:is(#fly,#sail) header p{flex-basis:100%;font-size:15px}:is(#fly,#sail) header button{min-height:40px;padding:4px 12px;font-size:15px}.pick{gap:6px;margin-top:6px}.pick>b{font-size:13px;flex-basis:2em}}
+@media(max-width:700px){#fly,#sail,#pil{left:6px;right:6px;bottom:6px;padding:8px 10px}:is(#fly,#sail,#pil) header p{flex-basis:100%;font-size:15px}:is(#fly,#sail,#pil) header button{min-height:40px;padding:4px 12px;font-size:15px}.pick{gap:6px;margin-top:6px}.pick>b{font-size:13px;flex-basis:2em}}
 .credit{margin-top:18px;padding-top:12px;border-top:1px solid var(--deep);font-size:14px;line-height:1.7}.credit a{color:var(--teal)}
 /* 時代の舟 */
 .sailing #bar,.sailing .stick{display:none!important}.under fieldset:has(#dive),.under fieldset:has(#sailb){display:none}
 #sail[hidden]{display:none}#sail .chips{margin-top:8px}#sail header .go{min-height:44px}
 .sailing #info{max-height:calc(100% - 220px)}
 #sail .chips button{display:block;padding:4px 14px;min-height:44px;font-size:15px;white-space:nowrap}
+/* 牛車の巡礼 */
+.riding:not(.inside) :is(#bar,.stick,#cap){display:none!important}.riding #toast{bottom:auto;top:68px}.riding.touch #toast{top:46px}.inside #pil{display:none}
+#pil{max-width:760px}#pil .go{background:var(--teal)}#tours h3{margin:18px 0 8px;font-size:17px}#tours .row button{min-height:44px;text-align:left}#tours small{font-size:13px;color:var(--deep)}

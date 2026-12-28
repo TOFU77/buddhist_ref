@@ -4,7 +4,7 @@ import json, pathlib
 import numpy as np
 from PIL import Image
 H = pathlib.Path(__file__).resolve().parent; RAW, OUT = H/'raw', H/'ready'; OUT.mkdir(exist_ok=True)
-GRID = {'facade_1': (2, 2), 'facade_2': (2, 2), 'facade_3': (2, 2), 'facade_4': (2, 2), 'facade_5': (2, 2), 'back': (2, 2), 'landmarks': (2, 2), 'props': (4, 4), 'room_props': (4, 4), 'verse_1': (4, 2), 'verse_2': (4, 2), 'transport': (2, 2), 'under_props': (4, 4), 'icon_cat': (4, 4)}
+GRID = {'facade_1': (2, 2), 'facade_2': (2, 2), 'facade_3': (2, 2), 'facade_4': (2, 2), 'facade_5': (2, 2), 'back': (2, 2), 'landmarks': (2, 2), 'props': (4, 4), 'room_props': (4, 4), 'verse_1': (4, 2), 'verse_2': (4, 2), 'transport': (2, 2), 'under_props': (4, 4), 'icon_cat': (4, 4), 'ox_cart': (4, 4)}
 BED = np.array([190, 210, 179]); M = {}
 def cuts(al, k, c, ax):   # 升目の境目を、絵のない列（行）に寄せる
     p = al.sum(ax); o = [0]

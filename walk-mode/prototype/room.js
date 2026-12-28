@@ -5,7 +5,7 @@ const R=2.4,HI=2.9,EYE=1.42,TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v
 const FLOOR=['r_wood','r_mat','r_mat','r_mat','r_wood','r_mat','r_brick','r_brick','r_brick','r_mat','r_wood','r_blue','r_brick','r_wood','r_blue','r_brick'],DADO=['w_board','w_timber','w_timber','w_timber','w_board','w_board','w_stone','r_blue','w_timber','w_board','w_board','w_stone','w_brick','w_stone','w_timber','w_board'];
 const STAND=[[11,3],[14,15],[11,2]],SIDE=[[7,13],[8,12],[5,12],[9,2],[7,12],[9,13],[4,13],[7,12],[8,13],[5,2],[9,12],[4,2],[4,15],[7,15],[5,15],[6,13]];
 
-export function createRoom({el,canvas,tex,sprites:SP,image,font,ink,rim,dog,entries,word,school,wiki,book,context,go,leave,down,view}){
+export function createRoom({el,canvas,tex,sprites:SP,image,font,ink,rim,dog,entries,word,school,wiki,book,context,go,leave,down,tour,view}){
  const scene=new THREE.Scene(),keep=new Map(),once=(k,f)=>{if(!keep.has(k))keep.set(k,f());return keep.get(k)},$=i=>document.getElementById(i),info=$('info'),bar=$('roombar');
  const mat=o=>new THREE.MeshBasicMaterial(o);scene.background=new THREE.Color('#3d534f');
  const tile=(n,x,y,c='#fff')=>{const t=tex(image(n),1);t.repeat.set(x,y);return mat({map:t,color:c})};
@@ -54,7 +54,7 @@ export function createRoom({el,canvas,tex,sprites:SP,image,font,ink,rim,dog,entr
  // 本棚: 同じ典籍の句と、似た主題の句。選ぶとその店の前へ移る
  function shelfList(s){const key=book(s.e),th=new Set(s.e.主題.split('・')),all=entries.filter(q=>q!==s),same=all.filter(q=>q.s===s.s&&book(q.e)===key),near=all.filter(q=>q.s!==s.s).map(q=>[q.e.主題.split('・').filter(t=>th.has(t)).length,q]).filter(q=>q[0]).sort((a,b)=>b[0]-a[0]).slice(0,8).map(q=>q[1]);
   const at=same.findIndex(q=>q.i>s.i),order=at<0?same:[...same.slice(at),...same.slice(0,at)],list=(t,l)=>l.length?[el('h3',{textContent:t}),el('ul',{},...l.map(q=>el('li',{},el('button',{onclick:()=>go(q)},el('b',{textContent:word(q.id)}),el('span',{textContent:q.e.典籍})))))]:[];
-  const k=[...list('同じ典籍の言葉',order.slice(0,8)),...list('ほかの思想の、似た主題の言葉',near)];panel('本棚',[el('button',{className:'more',textContent:`地下へ降りる・${school(s.s)}の屋台`,onclick:()=>down(s)}),...k.length?[el('p',{className:'src',textContent:'選ぶと、その言葉の店の前へ移ります。'}),...k]:[el('p',{textContent:'つながる言葉は、まだ見つかっていません。'})]])}
+  const k=[...list('同じ典籍の言葉',order.slice(0,8)),...list('ほかの思想の、似た主題の言葉',near)];panel('本棚',[el('button',{className:'more',textContent:`地下へ降りる・${school(s.s)}の屋台`,onclick:()=>down(s)}),...tour(s)?[el('button',{className:'more',textContent:`牛車で${tour(s).name}を巡る`,onclick:()=>tour(s).go()})]:[],...k.length?[el('p',{className:'src',textContent:'選ぶと、その言葉の店の前へ移ります。'}),...k]:[el('p',{textContent:'つながる言葉は、まだ見つかっていません。'})]])}
  return{scene,me,get shop(){return shop},get hot(){return hot},shut,
   open(s){shop=s;me.yaw=me.pitch=0;want=null;out=-.4;joy=9;shut();build(s);bar.hidden=false},
   close(){shop=null;shut();bar.hidden=true},
