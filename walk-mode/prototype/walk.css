@@ -64,3 +64,7 @@ fieldset{border:0;padding:0;margin:14px 0}legend{font-weight:700;padding:0;margi
 /* 牛車の巡礼 */
 .riding:not(.inside) :is(#bar,.stick,#cap){display:none!important}.riding #toast{bottom:auto;top:68px}.riding.touch #toast{top:46px}.inside #pil{display:none}
 #pil{max-width:760px}#pil .go{background:var(--teal)}#tours h3{margin:18px 0 8px;font-size:17px}#tours .row button{min-height:44px;text-align:left}#tours small{font-size:13px;color:var(--deep)}
+/* 乗り物を呼ぶ */
+#rides{position:absolute;right:12px;bottom:64px;width:min(300px,calc(100% - 24px));display:grid;gap:6px;padding:10px;background:var(--paper);border:3px solid var(--deep);border-radius:12px;z-index:5}
+#rides button{display:flex;align-items:baseline;gap:10px;text-align:left;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--deep)}#rides b{min-width:2.2em}#rides span{font-size:14px;color:var(--deep)}#rides button:hover{background:var(--leaf)}
+.touch #rides{bottom:auto;top:44px}.touch #bride{background:var(--ink)!important}:is(.inside,.flying,.under,.sailing,.riding) :is(#bride,#rides),.riding #bauto{display:none!important}

@@ -48,11 +48,14 @@ const fwd=()=>[-Math.sin(me.yaw),Math.cos(me.yaw)];
 // 選んだ店は、籠のすぐ下に見せる。気球の陰に隠さない
 const drift=(x,y,k=.55)=>{const d=f.want*k,[a,b]=f.north?[0,1]:fwd();f.goal=[clamp(x-a*d,lim[0]-9,lim[1]+9),clamp(y-b*d,lim[2]-9,lim[3]+9)]};
 // 北を向いて乗るので、街の北側で乗ったときは、街が見える所まで南へ流す
-function board(){f={phase:'fly',alt:.3,want:15,v:[0,0],from:{x:me.x,y:me.y,yaw:me.yaw},north:true};if(me.y>-4)f.goal=[me.x,-4];me.pitch=0;grp.visible=true;box.hidden=false;for(const t of tags)t.o.visible=true;pick=null;lit=cat===null&&sch===null?[]:match(cat,sch);light();draw();reveal()}
+function board(){f={phase:'fly',alt:.3,want:15,v:[0,0],from:{x:me.x,y:me.y,yaw:me.yaw},north:true};if(me.y>-4)f.goal=[me.x,-4];me.pitch=0;bye=0;shade.visible=true;grp.visible=true;box.hidden=false;for(const t of tags)t.o.visible=true;pick=null;lit=cat===null&&sch===null?[]:match(cat,sch);light();draw();reveal()}
 const down=(x,y,yaw,done)=>{f.phase='down';f.north=false;f.goal=[x,y];f.yaw=yaw;f.want=.4;f.done=done;box.hidden=true;for(const t of tags)t.o.visible=false;lens()};
 function land(s){lit=[s];pick=s;light();const[a,b]=dir[s.f];down(s.x+a,s.y+b,Math.atan2(a,-b),()=>onLand(s))}
 function home(){lit=[];pick=null;light();const q=f.from;down(q.x,q.y,q.yaw,()=>onHome(q))}
-function stop(){f=null;grp.visible=false;box.hidden=true;cam.clearViewOffset()}
+// 人を降ろした気球は、空へ帰る
+let bye=0;function leave(dt){if(!bye)return;bye+=dt;ship.position.y=.4+4*bye*bye;if(bye>2.6)gone()}
+function gone(){bye=0;if(!f)grp.visible=false}
+function stop(){f=null;bye=calm?0:.001;grp.visible=!calm;shade.visible=false;beams.count=0;box.hidden=true;cam.clearViewOffset()}
 const v=new THREE.Vector3(),rc=new THREE.Raycaster(),screen=(x,h,y)=>{v.set(x,h,-y).project(cam);return v.z>1?null:[(v.x+1)/2*view.clientWidth,(1-v.y)/2*view.clientHeight]};
 const ground=(px,py)=>{rc.setFromCamera(v2.set(px/view.clientWidth*2-1,1-py/view.clientHeight*2),cam);const{origin:o,direction:d}=rc.ray;if(d.y>-.05)return null;const q=-o.y/d.y;return[o.x+d.x*q,-(o.z+d.z*q)]},v2=new THREE.Vector2();
 // 名札、光の柱、建物、地面の順に、押したものを探す
@@ -84,4 +87,4 @@ function step(dt,t,i){const go=Math.abs(i.f)>.05||Math.abs(i.s)>.05;let[a,b]=fwd
  return up}
 // 真下にいちばん近い街区
 const place=()=>tags.reduce((p,t)=>Math.hypot(t.x-me.x,t.y-me.y)<Math.hypot(p.x-me.x,p.y-me.y)?t:p).d.name+'の上空';
-return{place,board,step,tap,look,act,back,next,lens,find,choose,land,home,on:()=>!!f,falling:()=>f?.phase==='down',state:()=>({cat,sch,pick,lit,...f})}}
+return{leave,gone,place,board,step,tap,look,act,back,next,lens,find,choose,land,home,on:()=>!!f,falling:()=>f?.phase==='down',state:()=>({cat,sch,pick,lit,...f})}}
