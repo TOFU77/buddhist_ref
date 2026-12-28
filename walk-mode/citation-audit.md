@@ -4,7 +4,7 @@
 
 見つからなかった53句と、判断できなかった49句は、原典にある別の句に替えました。直しが必要だった145句は訂正しました。どちらも `db_81.js`〜`db_94.js` に反映済みです。
 
-2026-12-29 「現代の思想」23句（95-1〜95-23）と、あとから4句（95-24〜95-27）を足し、句と出典を確かめました。一覧は最後の章にあります。
+2026-12-29 「現代の思想」23句（95-1〜95-23）と、あとから6句（95-24〜95-29）を足し、句と出典を確かめました。一覧は最後の章にあります。
 
 2026-12-29 「中世の思想」12句（96-1〜96-12）を足し、句と出典を確かめました。これも最後の章にあります。
 
@@ -338,13 +338,13 @@
 | 94-8 | パラケルスス『七つの弁明』（毒と薬／Septem Defensiones, III (1538)） | Alle Dinge sind Gift, und nichts ohne Gift, allein die Dosis macht, daß ein Ding kein Gift ist | すべてのものは毒であり、毒でないものはない。ただ量だけが、毒でなくする。 | パラケルスス: すべては毒であり、毒なしには何も存在しない。量のみが毒を作る。 |
 | 94-9 | ヤーコブ・ベーメ『アウローラ』（木を見よ／Aurora, Kap. 9） | thue deine Augen auf und gehe zu einem Baume, und siehe denselben an, und besinne dich | 目を開けて、一本の木のところへ行け。その木を見つめて、よく考えよ。 | ヤーコブ・ベーメ: 光の中に闇はない。 |
 
-## 足した27句（現代の思想）
+## 足した29句（現代の思想）
 
 著作権の残る著者が多いので、原文はごく短く引きました。句の字句は、下の出典か、ほかの公開された資料で確かめました。本そのものを通して読んではいません。
 
 - 95-5、95-10、95-15 の原文の欄は英訳か、英語で行われた講演の文です。元の言語の字句ではありません。
 - 95-13 は、はじめマルクス『経済学・哲学草稿』の句を置いた。西洋近代にマルクスの句が2つあるので、2026-12-29 にイリイチの句へ替えた。
-- 95-24 は1944年の英語版の本文で確かめた。95-25、95-26、95-27 は、引用の調査、論考、百科事典に引かれた本文で確かめ、本そのものとは照らし合わせていない。95-26 は長い文の途中を略した。
+- 95-24 は1944年の英語版の本文で確かめた。95-25、95-26、95-27、95-28、95-29 は、引用の調査、論考、引用集、百科事典に引かれた本文で確かめ、本そのものとは照らし合わせていない。95-26 は長い文の途中を略した。
 - 95-14 は本の副題、95-16 は本の目次にある文章の題で、著者の日本語のまま載せています。
 - 95-16 の「生命記憶」は、解剖学者の三木成夫の言葉を杉浦康平が受けたものです。
 
@@ -377,6 +377,8 @@
 | 95-25 | ピーター・ドラッカー『マネジメント』（効率と成果／Management (1974), ch. 4, p. 45） | Efficiency is concerned with doing things right. Effectiveness is doing the right things. | 効率とは、物事を正しく行うことである。成果をあげるとは、正しいことを行うことである。 | [Quote Investigator の調査](https://quoteinvestigator.com/?p=439442) |
 | 95-26 | クレイトン・クリステンセン『イノベーションのジレンマ』（優良企業の失敗／The Innovator's Dilemma (1997), Introduction） | Precisely because these firms listened to their customers … they lost their positions of leadership | まさに顧客の声に耳を傾けたからこそ、その企業は先頭の座を失った。 | [デイヴ・ショーの批判的な論考（英語）](https://people.wou.edu/~shawd/innovators-dilemma.html) |
 | 95-27 | ダニエル・カーネマン『ファスト＆スロー』（見えているもの／Thinking, Fast and Slow (2011)） | What You See Is All There Is | 見えているものが、すべてである。 | [Wikipedia「Thinking, Fast and Slow」](https://en.wikipedia.org/wiki/Thinking,_Fast_and_Slow) |
+| 95-28 | アルベルト・アインシュタイン『物理学と実在』（理解できるという謎／Physics and Reality (1936)） | the eternal mystery of the world is its comprehensibility | 世界の永遠の謎は、世界が理解できるということである。 | [Wikiquote「Albert Einstein」](https://en.wikiquote.org/wiki/Albert_Einstein) |
+| 95-29 | エルヴィン・シュレディンガー『生命とは何か』（一つの意識／What Is Life? (1944), Epilogue） | consciousness is a singular of which the plural is unknown | 意識は、ただ一つのものである。それがいくつもあるということを、私たちは知らない。 | [Wikipedia「What Is Life?」](https://en.wikipedia.org/wiki/What_Is_Life%3F) |
 
 ## 足した12句（中世の思想）
 
@@ -401,3 +403,16 @@
 | 96-10 | アッシジのフランチェスコ『太陽の賛歌』（姉妹なる水／Cantico di frate Sole, 13世紀） | Laudato si, mi Signore, per sor'Acqua | たたえられよ、私の主よ、姉妹なる水によって。水はたいそう役に立ち、つつましく、尊く、清らかである。 | [Wikipedia「Canticle of the Sun」](https://en.wikipedia.org/wiki/Canticle_of_the_Sun) |
 | 96-11 | トマス・アクィナス『神学大全』（恵みと自然／Summa Theologiae, I, q.1, a.8） | gratia non tollat naturam, sed perficiat | 恵みは自然を取り去らず、かえって完成させる。 | [『神学大全』第1部第1問（ラテン語）](https://www.corpusthomisticum.org/sth1001.html) |
 | 96-12 | ルーミー『精神的マスナヴィー』（葦笛の歌／Masnavi, I（英訳 Whinfield, 1898）） | Hearken to the reed-flute, how it complains, Lamenting its banishment from its home | 葦笛の嘆きを聞け。ふるさとの葦原から切り離されてから、私の音色は人々の涙をさそってきた。 | [『マスナヴィー』第1巻 序歌（英訳）](https://www.sacred-texts.com/isl/masnavi/msn01.htm) |
+
+## 足した6句（西洋近代）
+
+2026-12-29 に足しました。93-37 から 93-39 と 93-41 は、公有の全文（英語、フランス語、ドイツ語）で句と前後の流れを確かめています。93-40 は引用の調査、93-42 は引用集に引かれた原文と続きの文で確かめ、著作集や書簡集の本文とは照らし合わせていません。93-37 の「頭の中の理屈だけで」は、原文の a priori（経験によらずに）を訳したものです。
+
+| 句 | 典籍と章句（出典） | 原文 | 訳文 | 場面を書くのに読んだもの |
+|---|---|---|---|---|
+| 93-37 | エドマンド・バーク『フランス革命の省察』（経験の学問／Reflections on the Revolution in France (1790)） | The science of constructing a commonwealth, or renovating it, or reforming it, is, like every other experimental science, not to be taught a priori. | 国を組み立てたり、改めたりする学問は、ほかの経験の学問と同じく、頭の中の理屈だけで教えられるものではない。 | [『フランス革命の省察』（英語）](https://www.gutenberg.org/ebooks/15679) |
+| 93-38 | ホッブズ『リヴァイアサン』（自然状態／Leviathan (1651), ch. 13） | such a warre, as is of every man, against every man | すべての人を恐れさせる共通の力がないあいだ、人は戦争の中にいる。それは、万人の万人に対する戦争である。 | [『リヴァイアサン』第13章（英語）](https://www.gutenberg.org/ebooks/3207) |
+| 93-39 | ダランベール『百科全書』序論（一つの真理／Discours préliminaire de l'Encyclopédie (1751)） | L'Univers, pour qui sauroit l'embrasser d'un seul point de vûe, ne seroit, s'il est permis de le dire, qu'un fait unique & une grande vérité. | 宇宙は、ただ一つの視点から見わたせる人がいるなら、言ってよければ、一つの事実、一つの大きな真理にほかならないだろう。 | [『百科全書』序論（フランス語）](https://fr.wikisource.org/wiki/L%E2%80%99Encyclop%C3%A9die/1re_%C3%A9dition/Discours_pr%C3%A9liminaire) |
+| 93-40 | モルトケ『戦略について』（計画の限界／Über Strategie (1871)） | Kein Operationsplan reicht mit einiger Sicherheit über das erste Zusammentreffen mit der feindlichen Hauptmacht hinaus. | どんな作戦計画も、敵の主力と最初にぶつかったその先までは、確かには見通せない。 | [Quote Investigator の調査](https://quoteinvestigator.com/2021/05/04/no-plan/) |
+| 93-41 | ゲーテ『ファウスト』（迷いと努力／Faust I (1808), Prolog im Himmel） | Es irrt der Mensch so lang er strebt. | 人は、努めているかぎり、迷うものである。 | [『ファウスト』第一部（ドイツ語）](https://www.gutenberg.org/ebooks/2229) |
+| 93-42 | ガウス（ボヤイへの手紙）（学ぶ喜び／1808年9月2日付（Briefwechsel, 1899, S. 94）） | Wahrlich es ist nicht das Wissen, sondern das Lernen, nicht das Besitzen, sondern das Erwerben, nicht das Da-Seyn, sondern das Hinkommen, was den grössten Genuss gewährt. | まことに、知ることではなく学ぶこと、持つことではなく手に入れること、そこにいることではなくたどり着くことが、いちばん大きな喜びを与える。 | [Wikiquote「Carl Friedrich Gauß」（ドイツ語）](https://de.wikiquote.org/wiki/Carl_Friedrich_Gau%C3%9F) |

@@ -1,4 +1,4 @@
-// 句の街。14の街区と516軒を歩き、横目に入る言葉に出会う
+// 句の街。14の街区と524軒を歩き、横目に入る言葉に出会う
 import * as THREE from 'three';
 import {sides} from './thick.js';
 import {PROP,recall} from './talk.js';
