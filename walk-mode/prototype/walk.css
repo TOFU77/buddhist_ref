@@ -12,13 +12,13 @@ button:focus-visible{outline:3px solid #c49853;outline-offset:2px}
 #place{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px;background:#20302ecc;color:var(--paper);z-index:2}
 #place b{font-size:17px}#place span{display:flex;gap:8px;flex-shrink:0}#place a{display:grid;place-items:center;min-height:44px;padding:6px 12px;color:var(--paper);border-radius:8px;text-decoration:none;box-shadow:inset 0 0 0 2px var(--teal)}#place a:focus-visible{outline:3px solid #c49853;outline-offset:2px}#place button{background:var(--teal)}
 #toast{position:absolute;left:12px;right:12px;bottom:68px;margin:0 auto;width:fit-content;background:#20302ee6;color:var(--paper);border-radius:8px;padding:8px 14px;font-size:15px;z-index:3;pointer-events:none}
-#bar{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;z-index:3}#bar [aria-pressed=true]{background:var(--rust)}
+#bar{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;z-index:3}#bauto[aria-pressed=true]{background:var(--rust)}#bmute{display:grid;place-items:center;min-width:44px;padding:6px}#bmute .on,#bmute.playing .off{display:none}#bmute.playing .on{display:inline}
 #cap{position:absolute;left:0;right:0;top:68px;width:fit-content;margin:0 auto;z-index:3}
 .stick{position:absolute;bottom:14px;width:124px;height:124px;border-radius:50%;background:#20302e66;border:3px solid #eef3e6aa;z-index:4;touch-action:none;display:none}#move{left:14px}#eye{right:14px}
 .stick i{position:absolute;left:32px;top:32px;width:54px;height:54px;border-radius:50%;background:var(--leaf);pointer-events:none;display:grid;place-items:center;font:700 14px/1 inherit;font-style:normal}
 /* スマホの上の帯は低くする。押せる範囲は見た目より上下に広い */
-.touch #place{padding:3px 10px}.touch #place b{font-size:15px;line-height:1.3}.touch #place :is(a,button){position:relative;min-height:32px;padding:2px 10px;font-size:14px}.touch #place :is(a,button)::after{content:"";position:absolute;inset:-6px 0}
-.touch .stick{display:block}.touch #cap{top:102px}.touch #bar{top:46px;bottom:auto}.touch #info{top:46px}.touch #toast{bottom:150px}
+.touch #place{padding:3px 10px}.touch #place b{font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.touch #place span{gap:5px}.touch #place :is(a,button){position:relative;min-height:32px;padding:2px 8px;font-size:13px}.touch #place #bmute{min-width:34px;padding:2px}.touch #bauto[aria-pressed=false]{background:var(--ink)}.touch #bauto span{display:none}:is(.inside,.flying) #bauto{display:none}.touch #place :is(a,button)::after{content:"";position:absolute;inset:-6px 0}
+.touch .stick{display:block}.touch #cap{top:46px}.touch #bar{display:none}.touch #info{top:46px}.touch #toast{bottom:150px}
 .sheet{position:absolute;inset:0;background:var(--paper);z-index:6;padding:14px 16px 32px;overflow:auto;touch-action:pan-y}.sheet>*{max-width:640px;margin-inline:auto}
 .sheet header{display:flex;align-items:center;justify-content:space-between;gap:12px}.sheet h2{margin:0;font-size:20px;line-height:1.35}
 fieldset{border:0;padding:0;margin:14px 0}legend{font-weight:700;padding:0;margin-bottom:6px}
@@ -40,3 +40,15 @@ fieldset{border:0;padding:0;margin:14px 0}legend{font-weight:700;padding:0;margi
 #info .ctx{font-size:16px}#info small a{display:block;padding:8px 0;color:var(--teal)}
 #info ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}#info li button{width:100%;text-align:left;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--deep)}#info li b{display:block}#info li span{font-size:13px;color:var(--deep)}
 @media(max-width:700px){#info{left:12px;right:12px;width:auto;max-height:46%}#roombar button{padding:6px 11px}}
+/* 気球の画面。下の枠で街区と思想を選ぶ */
+.flying #bar,.flying .stick,.flying #cap{display:none}
+#fly{position:absolute;left:12px;right:12px;bottom:12px;max-width:1100px;margin:0 auto;padding:10px 14px;background:var(--paper);border:3px solid var(--deep);border-radius:12px;z-index:4}
+#fly header{display:flex;flex-wrap:wrap;align-items:center;gap:8px}#fly header p{flex:1 1 220px;margin:0;font-size:16px;line-height:1.5}#fly header p b{display:block;font-size:19px}#fly header p span{color:var(--deep);font-size:15px}
+.pick{display:flex;align-items:center;gap:10px;margin-top:8px}.pick>b{flex:0 0 2.2em;font-size:15px}.chips,.found{display:flex;gap:6px;overflow-x:auto;padding:3px;touch-action:pan-x;scrollbar-width:thin}
+.chips button{display:grid;grid-template-columns:30px auto;column-gap:7px;align-items:center;flex-shrink:0;text-align:left;padding:4px 11px 4px 7px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--deep);line-height:1.25}
+.chips i{grid-row:span 2;width:30px;height:30px;background:url(../assets/ready/icons.webp) 0 0/420px 60px}.chips span{font-size:15px;white-space:nowrap}.chips small{font-size:13px;color:var(--deep)}
+.chips [aria-pressed=true]{background:var(--teal);color:#fff}.chips [aria-pressed=true] small{color:#fff}.chips button:disabled{background:var(--paper);color:var(--deep);box-shadow:inset 0 0 0 1px #8a9a90;cursor:default}.chips button:disabled i{opacity:.4}
+.found{margin-top:8px}.found:empty{display:none}.found button{flex-shrink:0;text-align:left;line-height:1.35}.found b,.found span{display:block;white-space:nowrap}.found span{font-size:13px}.found .go{background:var(--teal)}
+#fly.chosen .pick{display:none}
+@media(max-width:700px){#fly{left:6px;right:6px;bottom:6px;padding:8px 10px}#fly header p{flex-basis:100%;font-size:15px}#fly header button{min-height:40px;padding:4px 12px;font-size:15px}.pick{gap:6px;margin-top:6px}.pick>b{font-size:13px;flex-basis:2em}}
+.credit{margin-top:18px;padding-top:12px;border-top:1px solid var(--deep);font-size:14px;line-height:1.7}.credit a{color:var(--teal)}
