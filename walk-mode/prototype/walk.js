@@ -192,10 +192,12 @@ let pull=null;
 function stand(s,out){const[a,b]=DIR[s.f];let k=out?.67:1;if(!out)while(k<1.6&&ok(s.x+a*(k+.03),s.y+b*(k+.03)))k+=.03;me.x=s.x+a*k;me.y=s.y+b*k;me.yaw=OUT[s.f]+(out?0:Math.PI);me.pitch=0;
  const o=shops.find(q=>q.x===s.x+a*2&&q.y===s.y+b*2),far=out||!o||DIR[o.f][0]===-a&&DIR[o.f][1]===-b,m=(out?-1:1)*Math.max(0,Math.min(far?.3:.1,out?1:1.63-k));pull={x:a*m,y:b*m,yaw:me.yaw,v:1}}
 const facing=()=>shops.find(s=>{const[a,b]=DIR[s.f];return s.x+a===Math.round(me.x)&&s.y+b===Math.round(me.y)&&-Math.sin(me.yaw)*a+Math.cos(me.yaw)*b<-.75});
-function exit(to){if(!inside||busyDoor)return;fade(()=>{const s=to||room.shop;room.close();inside=false;document.body.classList.remove('inside');keys.clear();stand(s,!to);speed=still=push=0;spotKey='';placeDog(dp,me);dress(999);where(0)})}
+function exit(to,then){if(!inside||busyDoor)return;fade(()=>{const s=to||room.shop;room.close();inside=false;document.body.classList.remove('inside');keys.clear();stand(s,!to);speed=still=push=0;spotKey='';placeDog(dp,me);dress(999);where(0);then?.()})}
 // ---- 気球。乗り場のほか、「歩き方」から今いる場所へも呼べる
 const air=createSky({shops,ring:RING,dir:DIR,town,cam,view,me,el,tex,canvas,cut,icons:IMG.icons,font:FONT,ink:INK,calm,word:id=>KAKE[id].掛け句,work,dog,dogMat:DF[12][0],onLand:arrive,onHome:q=>arrive(null,q)});
-function board(){if(air.on()||busyDoor)return;$('set').hidden=true;stopAuto();hush();caption(null);$('toast').hidden=true;keys.clear();stick.off();eye.off();document.body.classList.add('flying');dog.center.set(.5,.1);air.board();view.focus()}
+// 店の中からは、いったん外へ出て、店の前で乗る
+function board(){if(air.on()||busyDoor)return;$('set').hidden=true;if(inside)exit(null,lift);else lift()}
+function lift(){stopAuto();hush();caption(null);$('toast').hidden=true;keys.clear();stick.off();eye.off();document.body.classList.add('flying');dog.center.set(.5,.1);air.board();view.focus()}
 function arrive(s,q){document.body.classList.remove('flying');cv.style.cursor='';me.pitch=0;if(!s){me.x=q.x;me.y=q.y;me.yaw=q.yaw;pull=null;s=facing()}if(s)stand(s);speed=still=push=0;spotKey='';placeDog(dp,me);dress(999);where(0);view.focus()}
 $('ride').onclick=board;
 // ---- いる場所の名前
