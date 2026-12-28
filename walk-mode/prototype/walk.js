@@ -148,10 +148,10 @@ const hist=load('ku.hist',[]).filter(h=>ENT[h.id]&&KAKE[h.id]).map(h=>({...h,old
 function remember(id,stop){const i=hist.findIndex(h=>h.id===id),o=i<0?{id}:hist.splice(i,1)[0];hist.push({id,stop:!!(stop||!o.old&&o.stop)});if(hist.length>60)hist.shift();store('ku.hist',hist.map(({id,stop})=>({id,stop})))}
 const rel=(s,x=s.bx,y=s.by)=>{const dx=x-me.x,dy=y-me.y;return{d:Math.hypot(dx,dy),a:Math.abs(angle(Math.atan2(-dx,dy)-me.yaw)),o:(me.x-s.x)*DIR[s.f][0]+(me.y-s.y)*DIR[s.f][1]}};
 function notice(dt){const half=Math.atan(Math.tan(cam.fov*Math.PI/360)*cam.aspect);for(const s of boards){const r=rel(s);if(r.d<2.2&&r.a<half*.92&&r.o>.4){const t=(seen.get(s.id)||0)+dt;seen.set(s.id,t);if(t>=.7&&t-dt<.7)remember(s.id)}else if(r.d>4)seen.delete(s.id)}}
-function caption(s){if(s===shown)return;shown=s;const c=$('cap');c.hidden=!s;if(s){remember(s.id,true);c.replaceChildren(el('p',{textContent:s.e.訳文}),el('small',{textContent:`${s.e.典籍}　${s.e.章句}　AIによる意訳`}),el('button',{textContent:'店の中へ入る',onclick:()=>enter(s)}))}}
-// 店の前の説明。スマホでは、長めに立ち止まったときだけ出し、歩くか見回すかしはじめたらすぐ消す
-function pause(dt){const mob=document.body.classList.contains('touch'),i=mob&&input(),go=mob&&(Math.abs(i.f)+Math.abs(i.s)+Math.abs(i.t)+Math.abs(i.p)>.08||Math.abs(me.yaw-py)+Math.abs(me.pitch-pp)>.004);py=me.yaw;pp=me.pitch;
- if(speed>.05||go||auto||talk){still=0;caption(null);return}still+=dt;if(still<(mob?1.4:.45))return;let b=null,bd=1e9;for(const s of boards){{const r=rel(s);if(r.d<2.2&&r.a<.6&&r.o>.4&&r.d<bd){b=s;bd=r.d}}const fx=-Math.sin(me.yaw)*DIR[s.f][0]+Math.cos(me.yaw)*DIR[s.f][1],q=rel(s,...front(s));if(fx<-.75&&q.d<1.3&&q.a<.55&&q.d-1<bd){b=s;bd=q.d-1}}caption(b)}
+function caption(s){if(s===shown)return;shown=s;const c=$('cap');c.hidden=!s;if(s){remember(s.id,true);c.replaceChildren(el('button',{textContent:'店の中へ入る',onclick:()=>enter(s)}))}}
+// 店の前の「店の中へ入る」。長めに立ち止まったときだけ出し、歩くか見回すかしはじめたらすぐ消す
+function pause(dt){const i=input(),go=Math.abs(i.f)+Math.abs(i.s)+Math.abs(i.t)+Math.abs(i.p)>.08||Math.abs(me.yaw-py)+Math.abs(me.pitch-pp)>.004;py=me.yaw;pp=me.pitch;
+ if(speed>.05||go||auto||talk){still=0;caption(null);return}still+=dt;if(still<1.4)return;let b=null,bd=1e9;for(const s of boards){{const r=rel(s);if(r.d<2.2&&r.a<.6&&r.o>.4&&r.d<bd){b=s;bd=r.d}}const fx=-Math.sin(me.yaw)*DIR[s.f][0]+Math.cos(me.yaw)*DIR[s.f][1],q=rel(s,...front(s));if(fx<-.75&&q.d<1.3&&q.a<.55&&q.d-1<bd){b=s;bd=q.d-1}}caption(b)}
 // ---- 犬と置物。押すと反応して、吹き出しで話す
 let talk=null,back=0,asked=-1e9,joy=9;const ray=new THREE.Raycaster(),box2=$('talk'),v3=new THREE.Vector3();
 const spot=(o,up)=>{v3.copy(o.position);v3.y+=o.scale.y*up;v3.project(cam);return[(v3.x+1)/2*cv.clientWidth,(1-v3.y)/2*cv.clientHeight,v3.z]};
@@ -187,7 +187,7 @@ function exit(to){if(!inside||busyDoor)return;fade(()=>{const s=to||room.shop;ro
 // ---- いる場所の名前と、街区への移動
 const NAME=(x,y)=>{const k=land.get(key(x,y));if(k==='gate')return'山門';if(k==='island')return'中央の島';if(isBridge(x,y))return'池の橋';if((x===0||x===EASTX)&&Math.abs(y)<7)return'経の道';let b,bd=1e9;for(const d of RING)if(d.dir*y>0){const e=Math.max(d.x-1-x,x-d.x-d.w+1,0);if(e<bd){b=d;bd=e}}return b.name};
 let spotKey='',saved=0;function where(dt){const x=Math.round(me.x),y=Math.round(me.y),k=key(x,y);if(k!==spotKey){spotKey=k;const n=NAME(x,y),b=$('place').firstElementChild;if(b.textContent!==n)b.textContent=n}saved+=dt;if(saved>2){saved=0;store('ku.pos',[+me.x.toFixed(2),+me.y.toFixed(2),+me.yaw.toFixed(2)])}}
-function go(x,y,yaw){if(inside){room.close();inside=false;document.body.classList.remove('inside');spotKey=''}stopAuto();hush();caption(null);me.x=x;me.y=y;me.yaw=yaw;me.pitch=0;placeDog(dp,me);dress(999);$('set').hidden=true;view.focus()}
+function go(x,y,yaw){if(inside){room.close();inside=false;document.body.classList.remove('inside');spotKey=''}stopAuto();hush();caption(null);still=0;me.x=x;me.y=y;me.yaw=yaw;me.pitch=0;placeDog(dp,me);dress(999);$('set').hidden=true;view.focus()}
 $('jump').replaceChildren(el('button',{textContent:'山門',onclick:()=>go(LAY.gate[0]+.6,0,-Math.PI/2)}),...RING.map(d=>el('button',{textContent:d.name,onclick:()=>go(d.streets[0],d.y,d.dir>0?0:Math.PI)})));
 // ---- 音楽。画面に最初に触れたときに流れはじめる（ブラウザの決まりで、開いただけでは鳴らせない）。止めたことは次も覚えておく
 const bgm=new Audio('../assets/sound/bgm.m4a');bgm.loop=true;bgm.preload='none';bgm.volume=.7;let music=load('ku.bgm',true);
