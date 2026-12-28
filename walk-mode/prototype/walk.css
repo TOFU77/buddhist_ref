@@ -17,7 +17,7 @@ button:focus-visible{outline:3px solid #c49853;outline-offset:2px}
 .stick{position:absolute;bottom:14px;width:124px;height:124px;border-radius:50%;background:#20302e66;border:3px solid #eef3e6aa;z-index:4;touch-action:none;display:none}#move{left:14px}#eye{right:14px}
 .stick i{position:absolute;left:32px;top:32px;width:54px;height:54px;border-radius:50%;background:var(--leaf);pointer-events:none;display:grid;place-items:center;font:700 14px/1 inherit;font-style:normal}
 /* スマホの上の帯は低くする。押せる範囲は見た目より上下に広い */
-.touch #place{padding:3px 10px}.touch #place b{font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.touch #place span{gap:5px}.touch #place :is(a,button){position:relative;min-height:32px;padding:2px 8px;font-size:13px}.touch #place #bmute{min-width:34px;padding:2px}.touch #bauto[aria-pressed=false]{background:var(--ink)}.touch #bauto span{display:none}:is(.inside,.flying) #bauto{display:none}.touch #place :is(a,button)::after{content:"";position:absolute;inset:-6px 0}
+.touch #place{padding:3px 10px}.touch #place b{font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.touch #place span{gap:5px}.touch #place :is(a,button){position:relative;min-height:32px;padding:2px 8px;font-size:13px}.touch #place #bmute{min-width:34px;padding:2px}.touch #bauto[aria-pressed=false]{background:var(--ink)}.touch #bauto span{display:none}:is(.inside,.flying,.under) #bauto{display:none}.touch #place :is(a,button)::after{content:"";position:absolute;inset:-6px 0}
 .touch .stick{display:block}.touch #cap{top:46px}.touch #bar{display:none}.touch #info{top:46px}.touch #toast{bottom:150px}
 .sheet{position:absolute;inset:0;background:var(--paper);z-index:6;padding:14px 16px 32px;overflow:auto;touch-action:pan-y}.sheet>*{max-width:640px;margin-inline:auto}
 .sheet header{display:flex;align-items:center;justify-content:space-between;gap:12px}.sheet h2{margin:0;font-size:20px;line-height:1.35}
@@ -40,6 +40,10 @@ fieldset{border:0;padding:0;margin:14px 0}legend{font-weight:700;padding:0;margi
 #info .ctx{font-size:16px}#info small a{display:block;padding:8px 0;color:var(--teal)}
 #info ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}#info li button{width:100%;text-align:left;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--deep)}#info li b{display:block}#info li span{font-size:13px;color:var(--deep)}
 @media(max-width:700px){#info{left:12px;right:12px;width:auto;max-height:46%}#roombar button{padding:6px 11px}}
+/* 地下街。屋台の欄に、問題意識の記号を並べる */
+.under #bauto{display:none}.under #cap{max-width:calc(100% - 24px)}
+.issues{display:flex;flex-wrap:wrap;gap:6px}.issues button{display:flex;align-items:center;gap:5px;min-height:44px;padding:4px 10px 4px 6px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--deep);font-size:15px}.issues .top{background:var(--leaf);box-shadow:inset 0 0 0 2px var(--deep)}.issues [aria-pressed=true]{background:var(--teal);color:#fff}#info .issues small{display:inline;color:inherit}.issues i{flex:none;width:30px;height:30px;background:url(../assets/ready/icons.webp) 0 0/450px 60px}
+#info .more{font:inherit;border:0;cursor:pointer}
 /* 気球の画面。下の枠で街区と思想を選ぶ */
 .flying #bar,.flying .stick,.flying #cap{display:none}
 #fly{position:absolute;left:12px;right:12px;bottom:12px;max-width:1100px;margin:0 auto;padding:10px 14px;background:var(--paper);border:3px solid var(--deep);border-radius:12px;z-index:4}

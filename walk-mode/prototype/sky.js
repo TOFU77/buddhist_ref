@@ -1,6 +1,6 @@
 // 気球。上空から街区と思想の2つの条件で店を探し、選んだ店の前に降りる
 import * as THREE from 'three';
-const SCH=['初期仏教','北伝初期','大乗共通','大乗高僧','密教','禅','新約聖書','コーラン','ギーター','論語・孟子ほか','老子・荘子ほか','西洋古典','西洋近代','西洋異端','現代の思想'];
+export const SCH=['初期仏教','北伝初期','大乗共通','大乗高僧','密教','禅','新約聖書','コーラン','ギーター','論語・孟子ほか','老子・荘子ほか','西洋古典','西洋近代','西洋異端','現代の思想'];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export function createSky({shops,ring,dir,town,cam,view,me,el,tex,canvas,cut,icons,font,ink,calm,word,work,dog,dogMat,onLand,onHome}){
 const box=document.getElementById('fly'),basic=o=>new THREE.MeshBasicMaterial(o),xs=shops.map(s=>s.x),ys=shops.map(s=>s.y),lim=[Math.min(...xs)-4,Math.max(...xs)+4,Math.min(...ys)-8,Math.max(...ys)+3];

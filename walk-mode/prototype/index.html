@@ -7,7 +7,7 @@
 <script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script>
 </head><body>
 <div id="view" tabindex="-1">
- <header id="place"><b>山門</b><span><a href="../../index.html">一覧へ</a><button id="bset">歩き方</button></span></header>
+ <header id="place"><b>山門</b><span><a href="../../index.html">一覧へ</a><button id="bup" hidden>元の場所へ戻る</button><button id="bset">歩き方</button></span></header>
  <p id="toast" role="status" hidden></p>
  <section id="cap" hidden aria-live="polite"></section>
  <section id="talk" hidden aria-live="polite"></section>
@@ -20,6 +20,7 @@
  <section class="sheet" id="set" hidden aria-label="歩き方"><header><h2>歩き方</h2><button data-close>閉じる</button></header><div id="opts"></div>
   <fieldset><legend>音楽</legend><div class="row"><button id="bbgm">音を流す</button></div></fieldset>
   <fieldset><legend>気球</legend><div class="row"><button id="ride">気球に乗る</button></div><p>街の上から、街区と思想の両方で店を探し、その前へ降ります。小広場の気球を押しても乗れます。</p></fieldset>
+  <fieldset><legend>地下街</legend><div class="row"><button id="dive">地下街へ降りる</button></div><p>思想ごとの屋台が、仏教・東洋・西洋・近現代に分かれて並びます。店の本棚と、小広場の階段からも降りられます。</p></fieldset>
   <p>同じ句でも、歩く速さで残り方が変わります。歩いたあとで犬を押すと、通ってきた言葉を新しい順に話します。</p>
   <p class="credit">© 2026 福田徹 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ja" target="_blank" rel="license noopener noreferrer">CC BY-NC 4.0</a><br>句の選び方と並べ方、街並みでの見せ方に適用します。句の原典、Wikipedia の文章、書体、音楽など、出典元や第三者の権利は含みません。</p></section>
  <p id="load" role="status">街を組み立てています。</p>
