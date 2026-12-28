@@ -189,11 +189,11 @@ const NAME=(x,y)=>{const k=land.get(key(x,y));if(k==='gate')return'山門';if(k=
 let spotKey='',saved=0;function where(dt){const x=Math.round(me.x),y=Math.round(me.y),k=key(x,y);if(k!==spotKey){spotKey=k;const n=NAME(x,y),b=$('place').firstElementChild;if(b.textContent!==n)b.textContent=n}saved+=dt;if(saved>2){saved=0;store('ku.pos',[+me.x.toFixed(2),+me.y.toFixed(2),+me.yaw.toFixed(2)])}}
 function go(x,y,yaw){if(inside){room.close();inside=false;document.body.classList.remove('inside');spotKey=''}stopAuto();hush();caption(null);still=0;me.x=x;me.y=y;me.yaw=yaw;me.pitch=0;placeDog(dp,me);dress(999);$('set').hidden=true;view.focus()}
 $('jump').replaceChildren(el('button',{textContent:'山門',onclick:()=>go(LAY.gate[0]+.6,0,-Math.PI/2)}),...RING.map(d=>el('button',{textContent:d.name,onclick:()=>go(d.streets[0],d.y,d.dir>0?0:Math.PI)})));
-// ---- 音楽。画面に最初に触れたときに流れはじめる（ブラウザの決まりで、開いただけでは鳴らせない）。止めたことは次も覚えておく
-const bgm=new Audio('../assets/sound/bgm.m4a');bgm.loop=true;bgm.preload='none';bgm.volume=.7;let music=load('ku.bgm',true);
+// ---- 音楽。いつも止まった状態で始まり、「音を流す」を押したときだけ流れる
+const bgm=new Audio('../assets/sound/bgm.m4a');bgm.loop=true;bgm.preload='none';bgm.volume=.7;let music=false;
 const sound=()=>{music&&!document.hidden?bgm.play().catch(()=>{}):bgm.pause();label()};
 const label=()=>{for(const b of[$('bbgm'),$('bmute')])b.textContent=music?'音を止める':'音を流す'};label();
-$('bbgm').onclick=$('bmute').onclick=()=>{music=!music;store('ku.bgm',music);sound()};for(const t of['pointerup','keydown'])addEventListener(t,e=>{if(music&&bgm.paused&&!e.target.closest?.('#bbgm,#bmute'))sound()});document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm.pause();else if(music&&bgm.currentTime>0)sound()});
+$('bbgm').onclick=$('bmute').onclick=()=>{music=!music;sound()};document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm.pause();else if(music)sound()});
 // ---- 設定と知らせ
 let tt;const toast=(s,ms=4200)=>{const t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,ms)};
 $('opts').replaceChildren(...Object.entries(OPT).map(([k,[n,l]])=>{const b=l.map(([v,t])=>el('button',{textContent:t,onclick(){set[k]=v;store('ku.set',set);mark()}})),mark=()=>b.forEach((q,i)=>q.setAttribute('aria-pressed',l[i][0]===set[k]));mark();return el('fieldset',{},el('legend',{textContent:n}),el('div',{className:'row'},...b))}));

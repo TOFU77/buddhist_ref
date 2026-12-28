@@ -32,7 +32,7 @@ export function createRoom({el,canvas,tex,sprites:SP,image,font,ink,rim,dog,entr
   shade(-1.2,-1.75,.42);thing(14,.72,-1.2,0,-1.75);thing(SIDE[k][0],.42,-1.17,.68,-1.7);shade(1.45,-1.8,.3);thing(SIDE[k][1]===15?13:SIDE[k][1],.85,1.45,0,-1.8);
   // 左: 典籍
   shade(-1.75,0,.55);const desk=thing(6,.72,-1.75,0,0),open=thing(1,.42,-1.66,.55,0),bn=e.典籍.replace(/（.*?）/g,'').replace(/[0-9０-９].*$/,''),lb=plaque(bn,-2.1,1.45,0,k);
-  const cx=context(s.id);add([open,desk,lb],cx?'場面と典籍':'典籍',()=>article(bn,book(e),cx?[el('h3',{textContent:'この言葉の場面'}),el('p',{className:'ctx',textContent:cx.context}),el('small',{},...cx.status==='draft'?[el('b',{className:'draft',textContent:'下書き'}),'AIが原典を読んで書いたもので、まだ人が確かめていません。']:[],el('a',{href:cx.source.url,target:'_blank',rel:'noopener',textContent:'出典: '+cx.source.text})),el('h3',{textContent:bn+'について'})]:[]));
+  const cx=context(s.id);add([open,desk,lb],cx?'場面と典籍':'典籍',()=>article(bn,book(e),cx?[el('h3',{textContent:'この言葉の場面'}),el('p',{className:'ctx',textContent:cx.context}),el('small',{},`AIが${/wikipedia/.test(cx.source.url)?'解説':'原典'}を読んで書いたものです。`,el('a',{href:cx.source.url,target:'_blank',rel:'noopener',textContent:'出典: '+cx.source.text})),el('h3',{textContent:bn+'について'})]:[]));
   // 右: 概念
   const T=e.主題.split('・').map(t=>[t,wiki(k,t)]).filter(q=>q[1]).slice(0,3);T.forEach(([t,w],i)=>{const a=(i-(T.length-1)/2)*.72,x=Math.cos(a)*1.85,z=Math.sin(a)*1.85,[b,o]=STAND[i];shade(x,z,.36);const p=thing(b,b===14?.7:.55,x,0,z),q=thing(o,.46,x*.97,b===14?.66:.5,z*.97),l=plaque(t,x*1.12,1.45,z*1.12,k);add([q,p,l],t,()=>article(t,w))});
   // うしろ: 本棚と出口
