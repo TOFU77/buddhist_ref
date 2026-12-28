@@ -8,7 +8,7 @@ const STAND=[[11,3],[14,15],[11,2]],SIDE=[[7,13],[8,12],[5,12],[9,2],[7,12],[9,1
 export function createRoom({el,canvas,tex,sprites:SP,image,font,ink,rim,dog,entries,word,school,wiki,book,context,go,leave,down,tour,view}){
  const scene=new THREE.Scene(),keep=new Map(),once=(k,f)=>{if(!keep.has(k))keep.set(k,f());return keep.get(k)},$=i=>document.getElementById(i),info=$('info'),bar=$('roombar');
  const mat=o=>new THREE.MeshBasicMaterial(o);scene.background=new THREE.Color('#3d534f');
- const tile=(n,x,y,c='#fff')=>{const t=tex(image(n),1);t.repeat.set(x,y);return mat({map:t,color:c})};
+ const tile=(n,x,y,c='#fff')=>{const t=tex(image(n),1);t.repeat.set(x,y);if(n[0]==='w'){t.wrapS=THREE.MirroredRepeatWrapping;if(n==='w_white')t.offset.x=1}return mat({map:t,color:c})};// 壁は1枚おきに裏返し、端で切れた蔦をつなぐ。藤は部屋の角に来る
  const cut=(n,i)=>{const e=SP[n][i];return canvas(e.w,e.h,g=>g.drawImage(image(n),e.x,e.y,e.w,e.h,0,0,e.w,e.h))};
  let G=null,hot=[],own=[],shop=null,want=null,out=0,joy=9,pup=null;const me={yaw:0,pitch:0},ray=new THREE.Raycaster();
  // 物は、部屋の中央に立つ人のほうを向く
@@ -25,7 +25,7 @@ export function createRoom({el,canvas,tex,sprites:SP,image,font,ink,rim,dog,entr
   if(G){scene.remove(G);own.forEach(q=>q.dispose())}own=[];hot=[];G=new THREE.Group();scene.add(G);const e=s.e,k=s.s;
   const plane=(w,h,m,x,y,z,ry=0,rx=0)=>{const o=new THREE.Mesh(once(`g${w},${h}`,()=>new THREE.PlaneGeometry(w,h)),m);o.position.set(x,y,z);o.rotation.set(rx,ry,0);G.add(o)};
   plane(R*2,R*2,once(FLOOR[k],()=>tile(FLOOR[k],2.6,2.6)),0,0,0,0,-Math.PI/2);plane(R*2,R*2,once('ceil',()=>tile('r_wood',2,2,'#a99a80')),0,HI,0,0,Math.PI/2);
-  for(let i=0;i<4;i++){const a=i*Math.PI/2,x=-Math.sin(a)*R,z=-Math.cos(a)*R,D=.82,t=i%2?'#dfe4d6':'#f4f5ea';plane(R*2,HI-D,once('w'+i%2,()=>tile('w_white',3,1.3,t)),x,D+(HI-D)/2,z,a);plane(R*2,D,once(DADO[k]+i%2,()=>tile(DADO[k],3,.5,t)),x*.998,D/2,z*.998,a);plane(R*2,.06,once('rail',()=>mat({color:'#734534'})),x*.995,D,z*.995,a);plane(R*2,.1,once('rail'),x*.995,HI-.05,z*.995,a)}
+  for(let i=0;i<4;i++){const a=i*Math.PI/2,x=-Math.sin(a)*R,z=-Math.cos(a)*R,D=.82,t=i%2?'#dfe4d6':'#f4f5ea';plane(R*2,HI-D,once('w'+i%2,()=>tile('w_white',2,1,t)),x,D+(HI-D)/2,z,a);plane(R*2,D,once(DADO[k]+i%2,()=>tile(DADO[k],4,.5,t)),x*.998,D/2,z*.998,a);plane(R*2,.06,once('rail',()=>mat({color:'#734534'})),x*.995,D,z*.995,a);plane(R*2,.1,once('rail'),x*.995,HI-.05,z*.995,a)}
   // 奥: 句の全文
   const vi=k?k+1:0,vn=vi<8?'verse_1':'verse_2',v=SP[vn][vi%8],U=2,c=canvas(v.w*U,v.h*U,(g,w,h)=>{g.drawImage(image(vn),v.x,v.y,v.w,v.h,0,0,w,h);const[a,b,p,q]=v.sign.map(n=>n*U);g.fillStyle=ink;column(g,e.訳文,a+16,b+26,p-32,q-52,84)}),VH=2.45,scroll=stand(fresh(c),VH*v.w/v.h,VH,0,.3,-R+.12);
   add([scroll],'言葉',()=>panel(e.訳文,[el('p',{className:'src',textContent:`${e.典籍}　${e.章句}`}),...e.原文?[el('p',{className:'org',textContent:e.原文})]:[],el('small',{textContent:`${e.出典ID?'出典: '+e.出典ID+'　':''}${e.日本語?'著者の日本語のまま載せています。':'訳文はAIによる意訳です。'}`})],1));
