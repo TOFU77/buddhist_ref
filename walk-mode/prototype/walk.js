@@ -4,7 +4,7 @@ import {sides} from './thick.js';
 import {PROP,recall} from './talk.js';
 import {createRoom} from './room.js';
 import {createSky,SCH} from './sky.js';
-import {createUnder,ZONES,ART as LOW} from './under.js';
+import {createUnder,ZONES,timber,ART as LOW} from './under.js';
 import {createRiver,ART as SEA} from './river.js';
 import {createPilgrim} from './pilgrim.js';
 import {createDog,placeDog,stepDog,dogView} from './dog.js';
@@ -20,7 +20,7 @@ const set={speed:.8,...load('ku.set',{})};
 async function main(){
 // 更新の直後に、古い位置の一覧と新しい絵が混ざらないよう、一覧は毎回新しいかを確かめる
 const json=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()});
-const ART=['facade_1','facade_2','facade_3','facade_4','facade_5','back','landmarks','props','dog','sand','moss','pond','plank','grass','dirt','sides','eaves','w_stone','w_tile','w_hedge','sky_mountain','transport','icons','ox_cart'];
+const ART=['facade_1','facade_2','facade_3','facade_4','facade_5','back','landmarks','props','dog','sand','moss','pond','plank','grass','dirt','sides','eaves','u_beam','w_stone','w_tile','w_hedge','sky_mountain','transport','icons','ox_cart'];
 // 看板の字は絵に描くので、書体を読み終えてから始める（読めなければ端末の明朝体で進む）
 await Promise.race([Promise.allSettled([400,700].map(w=>document.fonts.load(`${w} 20px "Machi Mincho"`,'句'))),new Promise(r=>setTimeout(r,8000))]);
 let got=0;const [LAY,KAKE,SP,...im]=await Promise.all([json('../layout/town-layout.json'),json('../kakeku.json'),json('../assets/ready/sprites.json'),...ART.map(async n=>{const i=new Image();i.src=`../assets/ready/${n}.webp`;await i.decode();loadStep(++got,ART.length);return i})]);
@@ -56,7 +56,7 @@ const dry=(x,y)=>!inPond(x,y);floor(kinds(['street','lane']),'moss',.005);floor(
  for(const[x,y]of pond)if(water(x,y))for(const[dx,dy]of Object.values(DIR))if(!water(x+dx,y+dy))(isBridge(x+dx,y+dy)?deck:bank).push([x,y,dx,dy]);
  wall(bank,'w_stone',WATER,'#cfd6c6');wall(deck,'plank',-.045,'#b9a78c');
  // 橋の欄干
- const O=new THREE.Object3D(),rail=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.028,.03),basic({color:'#9e703c'}),deck.length*2),post=new THREE.InstancedMesh(new THREE.BoxGeometry(.045,.25,.045),basic({color:'#734534'}),deck.length*2);
+ const wood=timber(n=>IMG[n],canvas,tex,(k,f)=>f()),O=new THREE.Object3D(),rail=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.028,.03),wood.beam(1),deck.length*2),post=new THREE.InstancedMesh(new THREE.BoxGeometry(.045,.25,.045),wood.post(.5),deck.length*2);
  deck.forEach(([x,y,dx,dy],i)=>{const X=x+dx*.53,Y=y+dy*.53;[.2,.11].forEach((h,j)=>{O.position.set(X,h,-Y);O.rotation.y=dx?Math.PI/2:0;O.updateMatrix();rail.setMatrixAt(i*2+j,O.matrix)});[-.5,0].forEach((a,j)=>{O.position.set(X+(dx?0:a),.105,-(Y+(dx?a:0)));O.rotation.y=0;O.updateMatrix();post.setMatrixAt(i*2+j,O.matrix)})});rail.frustumCulled=post.frustumCulled=false;town.add(rail,post)}
 // ---- 店。正面の絵の奥に、壁の箱と屋根を置く
 const FW=1.02,TH=.07,put=(o,x,y,f,h=0)=>{o.position.set(x,h,-y);o.rotation.y=ROT[f];town.add(o);return o},front=(s,o=0)=>[s.x+DIR[s.f][0]*(.2+o),s.y+DIR[s.f][1]*(.2+o)];
