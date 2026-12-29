@@ -38,7 +38,7 @@ export function createRiver({el,canvas,tex,sprites:SP,image,font,ink,rim,calm,vi
   frame(g,0,612,W,86,c,3,'#dbe5c9');fit(g,short(s.e),W-36,50);g.fillText(short(s.e),W/2,658)});
  // ---- 橋。時代の境にかけ、時代の名を書く
  const wood=mat({color:'#9e703c'}),dark=mat({color:'#734534'}),stone=()=>once('st',()=>mat({map:rep('w_stone'),color:'#dfe4d6'}));
- eras.forEach((n,i)=>{const y=i*PER+1,G=new THREE.Group(),w=B*2+1.3;G.position.set(cx(y),0,-y);G.rotation.y=turn(y);scene.add(G);for(const q of[-1,1])mesh(new THREE.BoxGeometry(.6,1.72,.9),stone(),q*(B+.35),.86,0,G);mesh(new THREE.BoxGeometry(w,.12,.9),mat({map:rep('plank'),color:'#d8c7a6'}),0,1.76,0,G);
+ eras.forEach((n,i)=>{const y=i*PER+1,G=new THREE.Group(),w=B*2+1.3;G.position.set(cx(y),0,-y);G.rotation.y=turn(y);scene.add(G);for(const q of[-1,1])mesh(new THREE.BoxGeometry(.6,1.72,.9),stone(),q*(B+.35),.86,0,G);mesh(new THREE.BoxGeometry(w,.12,.92),mat({map:rep('plank'),color:'#d8c7a6'}),0,1.76,0,G);
   for(const z of[.43,-.43]){for(const h of[2.12,1.95])mesh(new THREE.BoxGeometry(w,.035,.035),wood,0,h,z,G);for(let k=0;k<6;k++)mesh(new THREE.BoxGeometry(.055,.4,.055),dark,(k/5-.5)*w,1.98,z,G)}
   const[c,r]=sign(n,['#30717c','#c49853'],84),h=Math.min(.4,2.2/r);mesh(new THREE.PlaneGeometry(h*r,h),mat({map:tex(c)}),0,1.84,.48,G)});
  // ---- 舟。へさきだけが見える

@@ -5,7 +5,7 @@ import {createDog,placeDog,stepDog,dogView} from './dog.js';
 const P=2.15,PITCH=2.3,HI=2.55,EYE=.62,AISLE=.82,TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>a-TAU*Math.round(a/TAU);
 // 屋台の番号は思想の番号。左右の列に、広場に近い順で並べる。wall は壁の柄、cat は階段が通じる街区
 export const ZONES=[{name:'仏教',d:[0,1],rows:[[0,2,4],[1,3,5]],wall:'u_wave',cat:8},{name:'東洋',d:[1,0],rows:[[9,8],[10,7]],wall:'u_geo',cat:5},{name:'近現代',d:[0,-1],rows:[[12],[14]],wall:'u_leaf',cat:2},{name:'西洋',d:[-1,0],rows:[[11,6],[13,15]],wall:'u_line',cat:0}];
-export const ART=['under_props','icon_cat','u_floor','u_wave','u_geo','u_leaf','u_line','sky_under'];
+export const ART=['under_props','icon_cat','u_floor','u_wave','u_geo','u_leaf','u_line','u_beam','u_block','sky_under'];
 const GOODS=[4,5,4,11,9,10,4,7,5,5,4,7,6,10,6,6]; // 屋台の脇に置く道具（under_props の番号）
 const EYES=ZONES.map(z=>Math.atan2(-z.d[0],z.d[1]));
 
@@ -30,6 +30,8 @@ export function createUnder({el,canvas,tex,sprites:SP,image,font,ink,rim,calm,vi
  const mesh=(g,m,x=0,y=0,z=0,to=scene)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);to.add(o);return o};
  const thing=(n,i,h,x,y,z,to)=>mesh(plane(h*SP[n][i].w/SP[n][i].h,h),art(n,i),x,y,z,to);
  const box=(w,h,d,c,x,y,z,to)=>mesh(new THREE.BoxGeometry(w,h,d),once('c'+c,()=>mat({color:c})),x,y,z,to);
+ // 木目は横長の絵。柱には縦に回して貼る
+ const beam=n=>once('beam'+n,()=>{const t=tex(image('u_beam'),1);t.repeat.set(n,1);return mat({map:t})}),post=n=>once('post'+n,()=>{const t=tex(canvas(64,512,(g,w,h)=>{g.rotate(Math.PI/2);g.drawImage(image('u_beam'),0,-w,h,w)}),1);t.repeat.set(1,n);return mat({map:t})}),bar=(w,h,d,m,x,y,z,to)=>mesh(once(`b${w},${h},${d}`,()=>new THREE.BoxGeometry(w,h,d)),m,x,y,z,to);
  const shade=(w,x,z,to)=>{const o=mesh(once('sg',()=>new THREE.CircleGeometry(1,20).rotateX(-Math.PI/2)),once('sm',()=>mat({color:ink,transparent:true,opacity:.3,depthWrite:false})),x,.008,z,to);o.scale.set(w,1,w*.42)};
  // 札。色の縁を二重にとる
  const board=(g,x,y,w,h,c,u=4)=>{[[ink,0],[c[0],u],[c[1],u*2.6],['#dbe5c9',u*3.6]].forEach(([q,d])=>{g.fillStyle=q;g.fillRect(x+d,y+d,w-2*d,h-2*d)});g.fillStyle=ink;g.textAlign='center';g.textBaseline='middle'};
@@ -46,8 +48,8 @@ export function createUnder({el,canvas,tex,sprites:SP,image,font,ink,rim,calm,vi
  ZONES.forEach((z,k)=>{const L=ends[k]-P,yaw=EYES[k],m=tile(z.wall,L,HI-.42,1.5,'#e8ece0'),low=tile('w_stone',L,.42,.9,'#b9c4b6');
   for(const v of[P,-P]){const[x,y]=spot(z,P+L/2,v),r=yaw+(v>0?Math.PI/2:-Math.PI/2);face(new THREE.Mesh(new THREE.PlaneGeometry(L,HI-.42).translate(0,.42+(HI-.42)/2,0),m),x,y,r);face(new THREE.Mesh(new THREE.PlaneGeometry(L,.42).translate(0,.21,.01),low),x,y,r)}
   const[ex,ey]=spot(z,ends[k],0),b=tex(image('sky_under'));b.repeat.set(.92,.87);b.offset.set(.08,.1);face(new THREE.Mesh(new THREE.PlaneGeometry(P*2,HI).translate(0,HI/2,0),mat({map:b,color:'#b9cbc4'})),ex,ey,yaw);
-  // 梁と柱
-  for(let u=P;u<ends[k]-.2;u+=PITCH){const[x,y]=spot(z,u,0);face(box(P*2,.13,.16,'#734534',0,HI-.07,0),x,y,yaw);for(const v of[P-.06,.06-P]){const[a,c]=spot(z,u,v);face(box(.16,HI,.16,'#8a7a5f',0,HI/2,0),a,c,yaw)}}
+  // 梁と柱。梁を少し厚くして、柱の面と重ならないようにする（重なると、動いたときに点滅する）
+  for(let u=P;u<ends[k]-.2;u+=PITCH){const[x,y]=spot(z,u,0);face(bar(P*2,.15,.2,beam(3),0,HI-.08,0),x,y,yaw);for(const v of[P-.06,.06-P]){const[a,c]=spot(z,u,v);const s=once('block',()=>mat({map:tex(image('u_block'))}));face(bar(.16,HI,.16,post(2),0,HI/2,0),a,c,yaw);face(bar(.23,.12,.23,s,0,HI-.215,0),a,c,yaw);face(bar(.24,.16,.24,s,0,.08,0),a,c,yaw)}}
   // 奥の階段は、地上の小広場の階段に通じる
   const[sx,sy]=spot(z,ends[k]-.35,0),s=new THREE.Group();face(s,sx,sy,yaw);const st=thing('landmarks',1,1.75,0,0,0,s),[c,q]=sign(`地上へ・${nick(z.cat)}`,['#30717c','#c49853']),h=.2;mesh(new THREE.PlaneGeometry(h*q,h),mat({map:tex(c)}),0,1.86,.03,s);hot.push({o:[st],x:sx,y:sy,near:1.7,name:`${nick(z.cat)}の街区へ上がる`,open:()=>up(k)});
   // 頭の上の吊り看板。どちらから見ても読める
@@ -62,8 +64,8 @@ export function createUnder({el,canvas,tex,sprites:SP,image,font,ink,rim,calm,vi
  // ---- 屋台
  const stalls=[];
  function stall(s,x,y,yaw,z){const G=new THREE.Group(),c=rim[s];face(G,x,y,yaw);shade(.85,0,.05,G);
-  for(const a of[-.74,.74]){box(.055,1.5,.055,'#734534',a,.75,-.32,G);box(.055,1.34,.055,'#734534',a,.67,.36,G)}
-  box(1.5,.05,.05,'#9e703c',0,1.2,-.3,G);
+  for(const a of[-.74,.74]){bar(.055,1.5,.055,post(1),a,.75,-.32,G);bar(.055,1.34,.055,post(1),a,.67,.36,G)}
+  bar(1.5,.05,.05,beam(1),0,1.2,-.3,G);
   const cv=canvas(1200,560),t=tex(cv),back=mesh(new THREE.PlaneGeometry(1.4,.653),mat({map:t,alphaTest:.3}),0,.86,-.27,G);
   const cloth=canvas(640,256,(g,w,h)=>{for(let i=0;i<10;i++){g.fillStyle=i%2?'#eef3e6':c[0];g.fillRect(i*64,0,64,h)}g.fillStyle='#20302e22';g.fillRect(0,h-16,w,16)}),skirt=canvas(640,80,(g,w,h)=>{for(let i=0;i<10;i++){g.fillStyle=ink;g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64+64,0);g.lineTo(i*64+64,h-34);g.arc(i*64+32,h-34,32,0,Math.PI);g.fill();g.fillStyle=i%2?'#eef3e6':c[0];g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64+64,0);g.lineTo(i*64+60,h-36);g.arc(i*64+32,h-36,28,0,Math.PI);g.fill()}});
   const top=mesh(new THREE.PlaneGeometry(1.66,.8),mat({map:tex(cloth),side:THREE.DoubleSide}),0,1.44,.02,G);top.rotation.x=-Math.PI/2+.28;mesh(new THREE.PlaneGeometry(1.66,.17),mat({map:tex(skirt),alphaTest:.4,side:THREE.DoubleSide}),0,1.25,.41,G);

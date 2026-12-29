@@ -90,6 +90,10 @@ for k, p in enumerate(SIDE): q = side(*p); S[k//4*432:, k % 4*400:][:432, :400] 
 Image.fromarray(S).save(OUT/'sides.webp', quality=86, method=4)
 # 軒下の板に貼る、垂木の並び。正面の絵から取る
 Image.fromarray(CUT['facade_3'][3][101:127, 105:497, :3]).resize((512, 48), Image.LANCZOS).save(OUT/'eaves.webp', quality=90, method=4)
+# 地下街の梁と柱の木目（横向き。左右は裏返してつなぐ）と、柱頭と足元の石。これも正面の絵から取る
+w = np.array(Image.fromarray(CUT['facade_3'][3][440:540, 206:226, :3]).rotate(90, expand=True).resize((256, 56), Image.LANCZOS)); w = np.concatenate([w, w[:, ::-1]], 1).astype(float)
+w[4:9] = w[4:9]*.6+np.array((236, 170, 104))*.4; w[-12:-4] *= .82; w[:4] = w[-4:] = (52, 58, 60); Image.fromarray(w.clip(0, 255).astype('uint8')).save(OUT/'u_beam.webp', quality=90, method=4)
+b = np.array(Image.fromarray(CUT['facade_2'][2][561:583, 194:239, :3]).resize((128, 64), Image.LANCZOS)); b[:4] = b[-4:] = b[:, :4] = b[:, -4:] = (52, 58, 60); Image.fromarray(b).save(OUT/'u_block.webp', quality=90, method=4)
 def seamless(t, b=48):   # 端どうしを重ねて、並べたときの継ぎ目を消す
     t = t.astype(float)
     for _ in (0, 1):
