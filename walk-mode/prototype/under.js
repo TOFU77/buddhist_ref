@@ -20,6 +20,10 @@ export function weigh(shops,N=14){
  return{M,n,of,top,shared};
 }
 
+// 木目は横長の絵。柱には縦に回して貼る。n は長さの方向にくり返す数。舟の場面でも使う
+export const timber=(image,canvas,tex,once)=>{const mat=map=>new THREE.MeshBasicMaterial({map});return{
+ beam:n=>once('beam'+n,()=>{const t=tex(image('u_beam'),1);t.repeat.set(n,1);return mat(t)}),
+ post:n=>once('post'+n,()=>{const t=tex(canvas(64,512,(g,w,h)=>{g.rotate(Math.PI/2);g.drawImage(image('u_beam'),0,-w,h,w)}),1);t.repeat.set(1,n);return mat(t)})}};
 export function createUnder({el,canvas,tex,sprites:SP,image,font,ink,rim,calm,view,cam,schools,cats,shops,word,dogArt,caption,place,go,up,stairs}){
  const scene=new THREE.Scene(),info=document.getElementById('info'),me={x:0,y:0,yaw:0,pitch:0},hot=[],memo=new Map(),once=(k,f)=>{if(!memo.has(k))memo.set(k,f());return memo.get(k)};
  scene.background=new THREE.Color('#2c423f');scene.fog=new THREE.Fog('#2c423f',7,19);
@@ -30,8 +34,7 @@ export function createUnder({el,canvas,tex,sprites:SP,image,font,ink,rim,calm,vi
  const mesh=(g,m,x=0,y=0,z=0,to=scene)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);to.add(o);return o};
  const thing=(n,i,h,x,y,z,to)=>mesh(plane(h*SP[n][i].w/SP[n][i].h,h),art(n,i),x,y,z,to);
  const box=(w,h,d,c,x,y,z,to)=>mesh(new THREE.BoxGeometry(w,h,d),once('c'+c,()=>mat({color:c})),x,y,z,to);
- // 木目は横長の絵。柱には縦に回して貼る
- const beam=n=>once('beam'+n,()=>{const t=tex(image('u_beam'),1);t.repeat.set(n,1);return mat({map:t})}),post=n=>once('post'+n,()=>{const t=tex(canvas(64,512,(g,w,h)=>{g.rotate(Math.PI/2);g.drawImage(image('u_beam'),0,-w,h,w)}),1);t.repeat.set(1,n);return mat({map:t})}),bar=(w,h,d,m,x,y,z,to)=>mesh(once(`b${w},${h},${d}`,()=>new THREE.BoxGeometry(w,h,d)),m,x,y,z,to);
+ const{beam,post}=timber(image,canvas,tex,once),bar=(w,h,d,m,x,y,z,to)=>mesh(once(`b${w},${h},${d}`,()=>new THREE.BoxGeometry(w,h,d)),m,x,y,z,to);
  const shade=(w,x,z,to)=>{const o=mesh(once('sg',()=>new THREE.CircleGeometry(1,20).rotateX(-Math.PI/2)),once('sm',()=>mat({color:ink,transparent:true,opacity:.3,depthWrite:false})),x,.008,z,to);o.scale.set(w,1,w*.42)};
  // 札。色の縁を二重にとる
  const board=(g,x,y,w,h,c,u=4)=>{[[ink,0],[c[0],u],[c[1],u*2.6],['#dbe5c9',u*3.6]].forEach(([q,d])=>{g.fillStyle=q;g.fillRect(x+d,y+d,w-2*d,h-2*d)});g.fillStyle=ink;g.textAlign='center';g.textBaseline='middle'};

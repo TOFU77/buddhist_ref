@@ -1,8 +1,9 @@
 // 時代の舟。前6世紀から現在までの川を下る。川は北へ下るので、左の岸は西（ペルシアから西）、右の岸は東（インドから東）の言葉
 // 川は北へ流れる。座標は街と同じで、東が x+、北が y+。川の中心は cx(y) でゆるく曲がる
 import * as THREE from 'three';
+import {timber} from './under.js';
 const B=1.15,GAP=2.1,ROWS=8,HEAD=3.4,EYE=.78,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-export const ART=['sky_sea'],PER=HEAD+GAP*ROWS;
+export const ART=['sky_sea','u_beam'],PER=HEAD+GAP*ROWS;
 const EAST=new Set(['95-1','95-14','95-16']); // 現代の思想のうち、東アジアの人
 export const west=s=>[6,7,11,12,13,15].includes(s.s)||s.s===14&&!EAST.has(s.id);
 export const cx=y=>Math.sin(y*.11)*1.1,turn=y=>-Math.atan(Math.cos(y*.11)*.121);
@@ -37,18 +38,20 @@ export function createRiver({el,canvas,tex,sprites:SP,image,font,ink,rim,calm,vi
   const a=[...s.k.replace(/、/g,'　')],k=a.length>7?Math.ceil(a.length/2):a.length,L=k<a.length?[a.slice(0,k),a.slice(k)]:[a],z=Math.min(L.length>1?(W-84)/2.15:W-110,490/k);g.font=`700 ${z}px ${font}`;L.forEach((l,j)=>{const X=W/2+(L.length>1?(j?-.54:.54)*z:0);l.forEach((q,i)=>{const Y=308+(i-(k-1)/2)*z;if('ー「」（）…―'.includes(q)){g.save();g.translate(X,Y);g.rotate(Math.PI/2);g.fillText(q,0,0);g.restore()}else g.fillText(q,X,Y)})});
   frame(g,0,612,W,86,c,3,'#dbe5c9');fit(g,short(s.e),W-36,50);g.fillText(short(s.e),W/2,658)});
  // ---- 橋。時代の境にかけ、時代の名を書く
- const wood=mat({color:'#9e703c'}),dark=mat({color:'#734534'}),stone=()=>once('st',()=>mat({map:rep('w_stone'),color:'#dfe4d6'}));
+ const{beam,post}=timber(image,canvas,tex,once),stone=()=>once('st',()=>mat({map:rep('w_stone'),color:'#dfe4d6'}));
  eras.forEach((n,i)=>{const y=i*PER+1,G=new THREE.Group(),w=B*2+1.3;G.position.set(cx(y),0,-y);G.rotation.y=turn(y);scene.add(G);for(const q of[-1,1])mesh(new THREE.BoxGeometry(.6,1.72,.9),stone(),q*(B+.35),.86,0,G);mesh(new THREE.BoxGeometry(w,.12,.92),mat({map:rep('plank'),color:'#d8c7a6'}),0,1.76,0,G);
-  for(const z of[.43,-.43]){for(const h of[2.12,1.95])mesh(new THREE.BoxGeometry(w,.035,.035),wood,0,h,z,G);for(let k=0;k<6;k++)mesh(new THREE.BoxGeometry(.055,.4,.055),dark,(k/5-.5)*w,1.98,z,G)}
+  for(const z of[.43,-.43]){for(const h of[2.12,1.95])mesh(new THREE.BoxGeometry(w,.035,.035),beam(3),0,h,z,G);for(let k=0;k<6;k++)mesh(new THREE.BoxGeometry(.055,.4,.055),post(.5),(k/5-.5)*w,1.98,z,G)}
   const[c,r]=sign(n,['#30717c','#c49853'],84),h=Math.min(.4,2.2/r);mesh(new THREE.PlaneGeometry(h*r,h),mat({map:tex(c)}),0,1.84,.48,G)});
  // ---- 舟。へさきだけが見える
  const boat=new THREE.Group();scene.add(boat);
  {const O=[[.44,.7,.2],[.44,-.5,.2],[.31,-1.05,.24],[0,-1.55,.38]],p=[],uv=[],tri=(...v)=>v.forEach(([x,y,z])=>{p.push(x,y,z);uv.push((x+y)*1.2,z*1.2)}),quad=(a,b,c,d)=>tri(a,b,c,a,c,d),geo=()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p.splice(0),3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv.splice(0),2));return g};
   for(const q of[-1,1])for(let i=0;i<3;i++){const[a,b,h]=O[i],[c,d,k]=O[i+1];quad([q*a,h,b],[q*c,k,d],[q*c*.8,.04,d*.94],[q*a*.8,.04,b<0?b*.94:b])}mesh(geo(),mat({map:rep('plank'),color:'#b98a72',side:THREE.DoubleSide}),0,0,0,boat);
   for(let i=0;i<3;i++){const[a,b]=O[i],[c,d]=O[i+1];quad([-a*.8,.04,b<0?b*.94:b],[a*.8,.04,b<0?b*.94:b],[c*.8,.04,d*.94],[-c*.8,.04,d*.94])}mesh(geo(),mat({map:rep('plank'),color:'#cbb08a',side:THREE.DoubleSide}),0,0,0,boat);
-  for(const q of[-1,1])for(let i=0;i<3;i++){const[a,b,h]=O[i],[c,d,k]=O[i+1];quad([q*(a-.03),h,b],[q*(a+.04),h,b],[q*(c+(i<2?.04:.02)),k,d-.02],[q*Math.max(0,c-.03),k,d+.03])}mesh(geo(),mat({color:'#8c4a35',side:THREE.DoubleSide}),0,.004,0,boat);
-  for(const q of[-1,1])for(let i=0;i<3;i++){const[a,b,h]=O[i],[c,d,k]=O[i+1];quad([q*(a+.04),h,b],[q*(c+.04),k,d],[q*c*.85,-.09,d*.95],[q*a*.85,-.09,b<0?b*.95:b])}mesh(geo(),mat({color:'#9c4941',side:THREE.DoubleSide}),0,0,0,boat);
-  mesh(new THREE.BoxGeometry(.7,.03,.2),wood,0,.15,-.62,boat)}
+  // 舟のふちは、木目が長さの方向に流れるように貼る
+  const edge=g=>{const t=[0,.9,1.35,1.8],U=[];for(let k=0;k<6;k++){const a=t[k%3],b=t[k%3+1];U.push(a,0,a,1,b,1,a,0,b,1,b,0)}g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));return g};
+  for(const q of[-1,1])for(let i=0;i<3;i++){const[a,b,h]=O[i],[c,d,k]=O[i+1];quad([q*(a-.03),h,b],[q*(a+.04),h,b],[q*(c+(i<2?.04:.02)),k,d-.02],[q*Math.max(0,c-.03),k,d+.03])}mesh(edge(geo()),mat({map:beam(1).map,color:'#e6c4b4',side:THREE.DoubleSide}),0,.004,0,boat);
+  for(const q of[-1,1])for(let i=0;i<3;i++){const[a,b,h]=O[i],[c,d,k]=O[i+1];quad([q*(a+.04),h,b],[q*(c+.04),k,d],[q*c*.85,-.09,d*.95],[q*a*.85,-.09,b<0?b*.95:b])}mesh(geo(),mat({map:rep('plank'),color:'#b07a68',side:THREE.DoubleSide}),0,0,0,boat);
+  mesh(new THREE.BoxGeometry(.7,.03,.2),beam(1),0,.15,-.62,boat)}
  const dog=new THREE.Sprite(dogArt[12][0]);dog.center.set(.5,.1);dog.scale.set(.32,.32,1);boat.add(dog);dog.position.set(0,.17,-.95);
  // ---- 灯籠を並べる。乗るたびに選び直し、近くのものだけ絵にする
  let rows=[],lamps=[],on=false,u=0,v=0,run=true,yaw=0,pitch=0,calmT=9,clock=0,era=-1,done=false;
@@ -56,9 +59,9 @@ export function createRiver({el,canvas,tex,sprites:SP,image,font,ink,rim,calm,vi
  let seen={};try{seen=JSON.parse(localStorage.getItem('ku.sail'))??{}}catch{}
  function lay(){for(const r of rows)hide(r);rows=byEra.flatMap((l,i)=>choose(l,seen).map((r,j)=>({...r,i,y:i*PER+HEAD+(j+.5)*GAP,G:null})));for(const r of rows)for(const s of[r.e,r.w])if(s)seen[s.id]=(seen[s.id]||0)+1;try{localStorage.setItem('ku.sail',JSON.stringify(seen))}catch{}}
  function show(r){const G=r.G=new THREE.Group();scene.add(G);r.o=[];
-  for(const[s,q]of[[r.w,-1],[r.e,1]])if(s){const g=new THREE.Group(),x=q*(B+.3);g.position.set(cx(r.y)+x,0,-r.y);g.rotation.y=turn(r.y)-q*.36;mesh(once('post',()=>new THREE.BoxGeometry(.06,1.72,.06)),dark,q*.3,.86,-.03,g);mesh(once('arm',()=>new THREE.BoxGeometry(.5,.05,.05)),dark,q*.1,1.66,-.03,g);const m=mat({map:tex(lamp(s)),alphaTest:.4}),o=mesh(once('lp',()=>new THREE.PlaneGeometry(.51,1.19)),m,0,1.04,.02,g);o.userData={s,r};r.o.push(o);G.add(g)}
+  for(const[s,q]of[[r.w,-1],[r.e,1]])if(s){const g=new THREE.Group(),x=q*(B+.3);g.position.set(cx(r.y)+x,0,-r.y);g.rotation.y=turn(r.y)-q*.36;mesh(once('post',()=>new THREE.BoxGeometry(.06,1.72,.06)),post(1),q*.3,.86,-.03,g);mesh(once('arm',()=>new THREE.BoxGeometry(.5,.05,.05)),beam(.5),q*.1,1.66,-.03,g);const m=mat({map:tex(lamp(s)),alphaTest:.4}),o=mesh(once('lp',()=>new THREE.PlaneGeometry(.51,1.19)),m,0,1.04,.02,g);o.userData={s,r};r.o.push(o);G.add(g)}
   // 同じ主題で向かい合う組には、綱を渡して主題の札を下げる
-  if(r.t){const g=new THREE.Group();g.position.set(cx(r.y),0,-r.y);g.rotation.y=turn(r.y);mesh(once('rope',()=>new THREE.BoxGeometry(B*2+.6,.02,.02)),wood,0,1.7,0,g);const[c,k]=sign(r.t,['#9c4941','#c49853'],64);r.tag=mesh(new THREE.PlaneGeometry(.21*k,.21),mat({map:tex(c)}),0,1.62,.02,g);G.add(g)}}
+  if(r.t){const g=new THREE.Group();g.position.set(cx(r.y),0,-r.y);g.rotation.y=turn(r.y);mesh(once('rope',()=>new THREE.BoxGeometry(B*2+.6,.02,.02)),beam(2),0,1.7,0,g);const[c,k]=sign(r.t,['#9c4941','#c49853'],64);r.tag=mesh(new THREE.PlaneGeometry(.21*k,.21),mat({map:tex(c)}),0,1.62,.02,g);G.add(g)}}
  function hide(r){if(!r.G)return;scene.remove(r.G);for(const o of[...r.o,...r.tag?[r.tag]:[]]){o.material.map.dispose();o.material.dispose()}r.tag?.geometry.dispose();r.G=r.tag=null;r.o=[]}
  function dress(n=1){for(const r of rows){const d=r.y-u,near=d<17&&d>-2.5;if(r.G&&!near)hide(r)}for(const r of rows.filter(r=>!r.G&&r.y-u<17&&r.y-u>-2.5).sort((a,b)=>a.y-b.y).slice(0,n))show(r);lamps=rows.flatMap(r=>r.o||[])}
  // ---- 下の帯。止める、時代を選ぶ
