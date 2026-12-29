@@ -61,8 +61,8 @@ const dry=(x,y)=>!inPond(x,y);floor(kinds(['street','lane']),'moss',.005);floor(
 // ---- 店。正面の絵の奥に、壁の箱と屋根を置く
 const FW=1.02,TH=.07,put=(o,x,y,f,h=0)=>{o.position.set(x,h,-y);o.rotation.y=ROT[f];town.add(o);return o},front=(s,o=0)=>[s.x+DIR[s.f][0]*(.2+o),s.y+DIR[s.f][1]*(.2+o)];
 const solid=[],memo=new Map(),once=(k,f)=>{if(!memo.has(k))memo.set(k,f());return memo.get(k)};
-// 奥行きは、壁の箱・軒下の板・背面の絵で少しずつ変える。同じ面に重なると、動いたときに点滅する
-const box=new THREE.BoxGeometry(.93,.67,.66),eaves=new THREE.BoxGeometry(.98,.055,.675);
+// 軒下の板は、左右と下の面だけ。正面と背面は絵があるので貼らない（絵と重なると、動いたときに点滅する）
+const box=new THREE.BoxGeometry(.93,.67,.66),eaves=new THREE.BoxGeometry(.98,.055,.675);eaves.setIndex([...eaves.index.array].filter((_,i)=>i<12||i>17&&i<24));eaves.clearGroups();
 // 寄棟の屋根。横にも瓦の面が下り、壁の上端は軒の下に入る。棟の高さは、正面と背面の絵の輪郭からはみ出さないように店の絵ごとに測った
 const EAVE=.68,TOP=[.97,.94,.92,.95,.94,.85,.94,.95,.94,.97,.9,.94,.94,.88,.95,.96],hip=h=>{const w=.49,d=.3375,r=.16,H=h-EAVE,f=Math.hypot(d,H),g=Math.hypot(w-r,H),P=[],U=[],u=1.02;
  for(const[a,b]of[[1,0],[-1,0]]){P.push(-w*a,0,d*a, w*a,0,d*a, r*a,H,0, -w*a,0,d*a, r*a,H,0, -r*a,H,0);U.push(0,0, 2*w*u,0, (w+r)*u,f*u, 0,0, (w+r)*u,f*u, (w-r)*u,f*u);P.push(w*a,0,d*a, w*a,0,-d*a, r*a,H,0);U.push(0,0, 2*d*u,0, d*u,g*u)}
