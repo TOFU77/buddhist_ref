@@ -61,9 +61,10 @@ const dry=(x,y)=>!inPond(x,y);floor(kinds(['street','lane']),'moss',.005);floor(
 // ---- 店。正面の絵の奥に、壁の箱と屋根を置く
 const FW=1.02,TH=.07,put=(o,x,y,f,h=0)=>{o.position.set(x,h,-y);o.rotation.y=ROT[f];town.add(o);return o},front=(s,o=0)=>[s.x+DIR[s.f][0]*(.2+o),s.y+DIR[s.f][1]*(.2+o)];
 const solid=[],memo=new Map(),once=(k,f)=>{if(!memo.has(k))memo.set(k,f());return memo.get(k)};
-const box=new THREE.BoxGeometry(.93,.69,.66),eaves=new THREE.BoxGeometry(.98,.055,.7);
+// 奥行きは、壁の箱・軒下の板・背面の絵で少しずつ変える。同じ面に重なると、動いたときに点滅する
+const box=new THREE.BoxGeometry(.93,.67,.66),eaves=new THREE.BoxGeometry(.98,.055,.675);
 // 寄棟の屋根。横にも瓦の面が下り、壁の上端は軒の下に入る。棟の高さは、正面と背面の絵の輪郭からはみ出さないように店の絵ごとに測った
-const EAVE=.68,TOP=[.97,.94,.92,.95,.94,.85,.94,.95,.94,.97,.9,.94,.94,.88,.95,.96],hip=h=>{const w=.49,d=.35,r=.16,H=h-EAVE,f=Math.hypot(d,H),g=Math.hypot(w-r,H),P=[],U=[],u=1.02;
+const EAVE=.68,TOP=[.97,.94,.92,.95,.94,.85,.94,.95,.94,.97,.9,.94,.94,.88,.95,.96],hip=h=>{const w=.49,d=.3375,r=.16,H=h-EAVE,f=Math.hypot(d,H),g=Math.hypot(w-r,H),P=[],U=[],u=1.02;
  for(const[a,b]of[[1,0],[-1,0]]){P.push(-w*a,0,d*a, w*a,0,d*a, r*a,H,0, -w*a,0,d*a, r*a,H,0, -r*a,H,0);U.push(0,0, 2*w*u,0, (w+r)*u,f*u, 0,0, (w+r)*u,f*u, (w-r)*u,f*u);P.push(w*a,0,d*a, w*a,0,-d*a, r*a,H,0);U.push(0,0, 2*d*u,0, d*u,g*u)}
  const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(P,3));o.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));return o};
 const fitText=(g,s,w,z)=>{do g.font=`700 ${z}px ${FONT}`;while(g.measureText(s).width>w&&--z>12);return z};
@@ -71,7 +72,7 @@ const work=e=>e.典籍.replace(/（.*?）/g,'');
 const O=new THREE.Object3D(),many=(key,geo,mat,at)=>{const m=new Map();for(const s of shops){const k=key(s);(m.get(k)??m.set(k,[]).get(k)).push(s)}return[...m].map(([k,l])=>{const o=new THREE.InstancedMesh(geo(k),mat(k),l.length);l.forEach((s,i)=>{const[x,y,h,turn]=at(s);O.position.set(x,h,-y);O.rotation.y=ROT[s.f]+(turn||0);O.updateMatrix();o.setMatrixAt(i,O.matrix)});o.userData.list=l;town.add(o);return o})};
 const face=(n,i)=>once(n+i,()=>{const e=SP[n][i],H=FW*e.h/e.w,c=cut(n,i);return{m:basic({map:tex(c),alphaTest:.5,side:THREE.DoubleSide}),g:new THREE.PlaneGeometry(FW,H).translate(0,H/2,0),r:sides(c,FW,H,TH)}}),rim=basic({vertexColors:true,side:THREE.DoubleSide}),fk=s=>facOf(s).join(),fo=k=>{const[n,i]=k.split(',');return face(n,+i)};
 const fronts=many(fk,k=>fo(k).g,k=>fo(k).m,s=>[...front(s,TH),0]);
-solid.push(...many(s=>s.s,()=>box,k=>basic({map:tex(canvas(400,432,g=>g.drawImage(IMG.sides,k%4*400,(k>>2)*432,400,432,0,0,400,432))),color:'#eceee2'}),s=>[...front(s,-.34),.345]));
+solid.push(...many(s=>s.s,()=>box,k=>basic({map:tex(canvas(400,432,g=>g.drawImage(IMG.sides,k%4*400,(k>>2)*432,400,432,0,0,400,432))),color:'#eceee2'}),s=>[...front(s,-.34),.335]));
 many(s=>TOP[s.s],hip,()=>once('tile',()=>basic({map:T('w_tile'),side:THREE.DoubleSide,color:'#dfe6df'})),s=>[...front(s,-.34),EAVE]);many(()=>0,()=>eaves,()=>basic({map:T('eaves')}),s=>[...front(s,-.34),EAVE-.0275]);
 many(s=>BACK[s.s],b=>{const e=SP.back[b],h=FW*e.h/e.w;return new THREE.PlaneGeometry(FW,h).translate(0,h/2,0)},b=>basic({map:tex(cut('back',b,480)),alphaTest:.5}),s=>[...front(s,-.69),0,Math.PI]);
 // ---- 掛け句。店の正面の看板に、横書きの1行で掲げる
