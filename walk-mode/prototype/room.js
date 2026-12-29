@@ -1,8 +1,12 @@
 // 店の中。部屋の中央に立ち、見回して読む。奥=句の全文、左=典籍、右=概念、うしろ=本棚と出口
 import * as THREE from 'three';
 const R=2.4,HI=2.9,EYE=1.42,TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>a-TAU*Math.round(a/TAU);
-// 宗派ごとの床と腰壁、句の全文を掛ける枠（verse の番号）
-const FLOOR=['r_wood','r_mat','r_mat','r_mat','r_wood','r_mat','r_brick','r_brick','r_brick','r_mat','r_wood','r_blue','r_brick','r_wood','r_blue','r_brick'],DADO=['w_board','w_timber','w_timber','w_timber','w_board','w_board','w_stone','r_blue','w_timber','w_board','w_board','w_stone','w_brick','w_stone','w_timber','w_board'];
+// 宗派ごとの床、句の全文を掛ける枠（verse の番号）
+const FLOOR=['r_wood','r_mat','r_mat','r_mat','r_wood','r_mat','r_brick','r_brick','r_brick','r_mat','r_wood','r_blue','r_brick','r_wood','r_blue','r_brick'];
+// 外壁の素材と、店の中の上の壁。上の壁は漆喰と藤が基本で、東アジアの5つだけ板。
+// 腰壁は外壁に合わせる。上の壁と同じ素材になる店は、腰壁で区切らず床まで通す
+export const WALL=['w_brick','w_timber','w_timber','w_board','w_stone','w_board','w_stone','w_white','w_timber','w_board','w_board','w_stone','w_brick','w_stone','w_white','w_brick'];
+const UP=WALL.map((_,i)=>[3,4,5,9,10].includes(i)?'w_board':'w_white'),DADO=WALL.map((w,i)=>i===7?'r_blue':w);
 const STAND=[[11,3],[14,15],[11,2]],SIDE=[[7,13],[8,12],[5,12],[9,2],[7,12],[9,13],[4,13],[7,12],[8,13],[5,2],[9,12],[4,2],[4,15],[7,15],[5,15],[6,13]];
 
 export function createRoom({el,canvas,tex,sprites:SP,image,font,ink,rim,dog,entries,word,school,wiki,book,context,go,leave,down,tour,view}){
@@ -25,7 +29,8 @@ export function createRoom({el,canvas,tex,sprites:SP,image,font,ink,rim,dog,entr
   if(G){scene.remove(G);own.forEach(q=>q.dispose())}own=[];hot=[];G=new THREE.Group();scene.add(G);const e=s.e,k=s.s;
   const plane=(w,h,m,x,y,z,ry=0,rx=0)=>{const o=new THREE.Mesh(once(`g${w},${h}`,()=>new THREE.PlaneGeometry(w,h)),m);o.position.set(x,y,z);o.rotation.set(rx,ry,0);G.add(o)};
   plane(R*2,R*2,once(FLOOR[k],()=>tile(FLOOR[k],2.6,2.6)),0,0,0,0,-Math.PI/2);plane(R*2,R*2,once('ceil',()=>tile('r_wood',2,2,'#a99a80')),0,HI,0,0,Math.PI/2);
-  for(let i=0;i<4;i++){const a=i*Math.PI/2,x=-Math.sin(a)*R,z=-Math.cos(a)*R,D=.82,t=i%2?'#dfe4d6':'#f4f5ea';plane(R*2,HI-D,once('w'+i%2,()=>tile('w_white',2,1,t)),x,D+(HI-D)/2,z,a);plane(R*2,D,once(DADO[k]+i%2,()=>tile(DADO[k],4,.5,t)),x*.998,D/2,z*.998,a);plane(R*2,.06,once('rail',()=>mat({color:'#734534'})),x*.995,D,z*.995,a);plane(R*2,.1,once('rail'),x*.995,HI-.05,z*.995,a)}
+  for(let i=0;i<4;i++){const a=i*Math.PI/2,x=-Math.sin(a)*R,z=-Math.cos(a)*R,D=DADO[k]===UP[k]?0:.82,t=UP[k]==='w_board'?['#e0d8c8','#cfc8b9'][i%2]:i%2?'#dfe4d6':'#f4f5ea',beam=once('rail',()=>mat({color:'#734534'}));
+   plane(R*2,HI-D,once('u'+UP[k]+i%2,()=>tile(UP[k],2,1,t)),x,D+(HI-D)/2,z,a);if(D)plane(R*2,D,once('d'+DADO[k]+i%2,()=>tile(DADO[k],4,.5,i%2?'#dfe4d6':'#f4f5ea')),x*.998,D/2,z*.998,a);plane(R*2,D?.06:.1,beam,x*.995,D||.05,z*.995,a);plane(R*2,.1,beam,x*.995,HI-.05,z*.995,a)}
   // 奥: 句の全文
   const vi=k?k+1:0,vn=vi<8?'verse_1':'verse_2',v=SP[vn][vi%8],U=2,c=canvas(v.w*U,v.h*U,(g,w,h)=>{g.drawImage(image(vn),v.x,v.y,v.w,v.h,0,0,w,h);const[a,b,p,q]=v.sign.map(n=>n*U);g.fillStyle=ink;column(g,e.訳文,a+16,b+26,p-32,q-52,84)}),VH=2.45,scroll=stand(fresh(c),VH*v.w/v.h,VH,0,.3,-R+.12);
   add([scroll],'言葉',()=>panel(e.訳文,[el('p',{className:'src',textContent:`${e.典籍}　${e.章句}`}),...e.原文?[el('p',{className:'org',textContent:e.原文})]:[],el('small',{textContent:`${e.出典ID?'出典: '+e.出典ID+'　':''}${e.日本語?'著者の日本語のまま載せています。':'訳文はAIによる意訳です。'}`})],1));

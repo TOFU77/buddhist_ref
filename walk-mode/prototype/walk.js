@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {sides} from './thick.js';
 import {PROP,recall} from './talk.js';
-import {createRoom} from './room.js';
+import {createRoom,WALL} from './room.js';
 import {createSky,SCH} from './sky.js';
 import {createUnder,ZONES,ART as LOW} from './under.js';
 import {createRiver,ART as SEA} from './river.js';
@@ -34,7 +34,7 @@ const inPond=(x,y)=>x>0&&x<EASTX&&y<UP[x]&&y>LO[x],isBridge=(x,y)=>{const k=path
 // 階段、気球、舟、東屋の立つ場所は歩けない
 const FAR=d=>d.y-d.dir*2,[IX,IY]=LAY.island,STAIR=RING;const land=new Map(path);for(const d of STAIR)path.delete(key(d.plaza,FAR(d)));for(const x of[IX+2,IX+3])for(const y of[IY+1,IY+2])path.delete(key(x,y));
 const FAC=[['facade_1',0],['facade_1',2],['facade_2',0],['facade_2',1],['facade_2',2],['facade_2',3],['facade_3',0],['facade_3',1],['facade_3',2],['facade_3',3],['facade_4',0],['facade_4',1],['facade_4',2],['facade_4',3],['facade_1',3],['facade_5',0]];
-const WALL=['w_brick','w_timber','w_timber','w_timber','w_stone','w_white','w_stone','w_white','w_timber','w_board','w_board','w_white','w_brick','w_stone','w_white','w_brick'],BACK=[0,2,1,1,2,3,2,1,1,3,3,2,0,2,3,0];
+const BACK=[0,2,1,1,2,3,2,1,1,3,3,2,0,2,3,0];
 const facOf=s=>s.s<2?['facade_1',s.s*2+s.i%2]:FAC[s.s];
 // ---- 描画の土台
 const view=$('view'),R=new THREE.WebGLRenderer({antialias:true}),cv=R.domElement;view.prepend(cv);
