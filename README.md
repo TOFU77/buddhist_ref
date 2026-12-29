@@ -21,10 +21,10 @@
 | ファイル | 典籍 |
 |---------|------|
 | db_81 | 初期仏教（パーリ経典） |
-| db_82 | 大乗仏教（般若・法華・華厳等） |
-| db_83 | 浄土教・日本仏教 |
-| db_84 | チベット仏教 |
-| db_85 | 密教 |
+| db_82 | 北伝初期（漢訳の阿含経・法句経など） |
+| db_83 | 大乗共通（般若・法華・華厳・涅槃・維摩など） |
+| db_84 | 大乗高僧（龍樹・天親・最澄・法然・親鸞など） |
+| db_85 | 密教（大日経・空海・覚鑁など） |
 | db_86 | 禅 |
 | db_87 | 新約聖書 |
 | db_88 | コーラン |
@@ -70,8 +70,8 @@
 
 - バニラHTML / CSS / JavaScript（フレームワーク不使用）
 - 外部のサービスは Wikipedia REST API のみ使用
-- `index.html` + `db_81.js` 〜 `db_96.js` の17ファイル構成（ほかにアイコン画像3つ）
-- 散策モードは `walk-mode/`。設計は `walk-mode/plan.md`
+- 本編は `index.html` + `db_81.js` 〜 `db_96.js` の17ファイル（ほかにアイコン画像3つ）。場面と解説は、散策モードと同じ `walk-mode/context.json` と `wiki.json` を読む
+- 散策モードは `walk-mode/`。いまの作りは [設計書](walk-mode/design.md)、決めた理由は [計画書](walk-mode/plan.md)
 - 散策モードの権利: © 2026 福田徹 · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.ja)。句の選び方と並べ方、街並みでの見せ方に適用する。句の原典、Wikipedia の文章、書体、音楽など、出典元や第三者の権利は含まない
 - 同梱しているもの: three.js（MIT）、しっぽり明朝（SIL Open Font License 1.1、使う字だけを抜き出したもの）、BGM（SOUNDRAW で作成し、BGM 用のライセンスで使用。曲だけを取り出しての再配布や利用はできません）
 - GitHub Pages で静的ホスティング
