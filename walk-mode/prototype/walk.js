@@ -152,8 +152,11 @@ function walk(dt){const i=input(),now=performance.now();if(pil.on()){speed=pil.s
  // 手を離さず歩いている間は、道の向きと中央へゆるく寄せる
  if(Math.abs(i.f)>.05&&Math.abs(i.s)<.05&&Math.abs(i.t)<.12&&!drag&&now-me.free>1200){const ax=Math.round(me.yaw/(Math.PI/2))*Math.PI/2,a=ax-me.yaw;if(Math.abs(a)<.4){me.yaw+=a*Math.min(1,dt*2.6);const cx=Math.round(me.x),cy=Math.round(me.y),ns=Math.abs(Math.cos(ax))>.5,wide=ns?open(cx+1,cy)||open(cx-1,cy):open(cx,cy+1)||open(cx,cy-1);if(!wide){const e=(ns?cx-me.x:cy-me.y)*Math.min(1,dt*1.6);if(ns){if(ok(me.x+e,me.y))me.x+=e}else if(ok(me.x,me.y+e))me.y+=e}}me.pitch*=1-Math.min(1,dt*2)}}
 // ---- 目に入った札と、足を止めたときの全文
+// いま見ている句。URL の末尾に「#句の番号/カテゴリの番号」で残し、「一覧へ」で本編の同じ句を開く
+const askedFor=()=>{const m=location.hash.match(/^#(\d+-\d+)(?:\/(\d+))?$/),s=m&&shops.find(s=>s.id===m[1]);return s?{s,cat:s.e.cats.includes(+m[2])?+m[2]:s.z}:null};
+let cur=null,came=askedFor();function mark(id){if(id===cur)return;cur=id;const h=`#${id}/${came?.s.id===id?came.cat:shops.find(s=>s.id===id).z}`,a=$('place').querySelector('a');a.href='../../index.html'+h;a.title='この句を一覧で見る';if(location.hash!==h)try{history.replaceState(null,'',h)}catch{}}
 const hist=load('ku.hist',[]).filter(h=>ENT[h.id]&&KAKE[h.id]).map(h=>({...h,old:true})),seen=new Map();let still=0,shown=null,py=0,pp=0;
-function remember(id,stop){const i=hist.findIndex(h=>h.id===id),o=i<0?{id}:hist.splice(i,1)[0];hist.push({id,stop:!!(stop||!o.old&&o.stop)});if(hist.length>60)hist.shift();store('ku.hist',hist.map(({id,stop})=>({id,stop})))}
+function remember(id,stop){if(stop)mark(id);const i=hist.findIndex(h=>h.id===id),o=i<0?{id}:hist.splice(i,1)[0];hist.push({id,stop:!!(stop||!o.old&&o.stop)});if(hist.length>60)hist.shift();store('ku.hist',hist.map(({id,stop})=>({id,stop})))}
 const rel=(s,x=s.bx,y=s.by)=>{const dx=x-me.x,dy=y-me.y;return{d:Math.hypot(dx,dy),a:Math.abs(angle(Math.atan2(-dx,dy)-me.yaw)),o:(me.x-s.x)*DIR[s.f][0]+(me.y-s.y)*DIR[s.f][1]}};
 function notice(dt){const half=Math.atan(Math.tan(cam.fov*Math.PI/360)*cam.aspect);for(const s of boards){const r=rel(s);if(r.d<2.2&&r.a<half*.92&&r.o>.4){const t=(seen.get(s.id)||0)+dt;seen.set(s.id,t);if(t>=.7&&t-dt<.7)remember(s.id)}else if(r.d>4)seen.delete(s.id)}}
 const CART={name:'牛車で巡礼に出る',open:()=>pil.menu()},RIDE={name:'気球に乗る',open:()=>board()},PIER={name:'時代の舟に乗る',open:()=>sail(here())},DOWN=ZONES.map((z,i)=>({name:'地下街へ降りる',open:()=>dive({arm:i})})),use=s=>s.open?s.open():enter(s);
@@ -191,13 +194,13 @@ async function enter(s){if(!s||inside||busyDoor||air.on()||low())return;stopAuto
  if(!room){await Promise.all(['room_props','verse_1','verse_2','r_wood','r_mat','r_brick','r_blue'].map(async n=>{const i=new Image();i.src=`../assets/ready/${n}.webp`;await i.decode();IMG[n]=i}));
   room=createRoom({el,canvas,tex,sprites:SP,image:n=>IMG[n],font:FONT,ink:INK,rim:RIM,dog:{sit:DF[12][0],jump:DF[14][0]},entries:shops,word:id=>KAKE[id].掛け句,school:i=>SCH[i],down:s=>dive({shop:s}),tour:s=>pil.has(s)&&{name:pil.has(s).name,go:()=>exit(null,()=>pil.from(s))},wiki:(s,t)=>WIKI.themes[s+':'+t]??WIKI.themes[t],book:bookOf,context:id=>CTX[id],go:s=>exit(s),leave:()=>exit(),view})}
  step1(s)})}
-function step1(s){caption(null);keys.clear();stick.off();eye.off();$('toast').hidden=true;inside=true;room.open(s);document.body.classList.add('inside');cam.clearViewOffset();$('place').firstElementChild.textContent=s.e.典籍}
+function step1(s){mark(s.id);caption(null);keys.clear();stick.off();eye.off();$('toast').hidden=true;inside=true;room.open(s);document.body.classList.add('inside');cam.clearViewOffset();$('place').firstElementChild.textContent=s.e.典籍}
 // 出ると、店の中で向いていた方角のまま通りに立つ。掛け軸のほうが、店の看板のほうになる。to を渡すと、その店の前へ移る
 // 店の前に立つ。向かいの店の壁まで下がって、店を引きで見せる。look は店の正面から見た向き（0=店、π=店を背にする）
 // 立つ所は道の中に置き、目の位置だけを壁ぎわまで引く（pull）。歩くか見回すかすると、目は立つ所へ戻る
 let pull=null;
 const reach=s=>{const[a,b]=DIR[s.f];let k=1;while(k<1.6&&ok(s.x+a*(k+.03),s.y+b*(k+.03)))k+=.03;return k};
-function stand(s,look=0){const[a,b]=DIR[s.f],c=Math.cos(look),out=c<-.6;let k=out?.67:1;if(c>.6)k=reach(s);me.x=s.x+a*k;me.y=s.y+b*k;me.yaw=OUT[s.f]+Math.PI+look;me.pitch=0;if(Math.abs(c)<=.6){pull=null;return}
+function stand(s,look=0){mark(s.id);const[a,b]=DIR[s.f],c=Math.cos(look),out=c<-.6;let k=out?.67:1;if(c>.6)k=reach(s);me.x=s.x+a*k;me.y=s.y+b*k;me.yaw=OUT[s.f]+Math.PI+look;me.pitch=0;if(Math.abs(c)<=.6){pull=null;return}
  const o=shops.find(q=>q.x===s.x+a*2&&q.y===s.y+b*2),far=out||!o||DIR[o.f][0]===-a&&DIR[o.f][1]===-b,m=(out?-1:1)*Math.max(0,Math.min(far?.3:.1,out?1:1.63-k));pull={x:a*m,y:b*m,yaw:me.yaw,v:1}}
 const facing=()=>shops.find(s=>{const[a,b]=DIR[s.f];return s.x+a===Math.round(me.x)&&s.y+b===Math.round(me.y)&&-Math.sin(me.yaw)*a+Math.cos(me.yaw)*b<-.75});
 function exit(to,then){if(!inside||busyDoor)return;const look=to?0:room.me.yaw;fade(()=>{const s=to||room.shop;room.close();inside=false;document.body.classList.remove('inside');keys.clear();stand(s,look);speed=still=push=0;spotKey='';placeDog(dp,me);dress(999);where(0);if(pil.on())pil.back(s);then?.()})}
@@ -222,7 +225,7 @@ function go_(o,to,cls,name){from=o;deck=to;if(inside){room.close();inside=false;
 // ---- 時代の舟。5つの小広場の船着き場と、「歩き方」から乗る
 function sail(o){if(busyDoor||air.on()||low())return;settled();pil.end();stopAuto();hush();caption(null);$('set').hidden=true;fade(async()=>{
  if(!river){await Promise.all(SEA.map(async n=>{const i=new Image();i.src=`../assets/ready/${n}.webp`;await i.decode();IMG[n]=i}));
-  river=createRiver({el,canvas,tex,sprites:SP,image:n=>IMG[n],font:FONT,ink:INK,rim:RIM,calm,view,cam,eras:LAY.eras,shops,word:id=>KAKE[id].掛け句,short,dogArt:DF,caption,place:n=>$('place').firstElementChild.textContent=n,go:s=>rise(s),up:()=>rise()})}
+  river=createRiver({el,canvas,tex,sprites:SP,image:n=>IMG[n],font:FONT,ink:INK,rim:RIM,calm,view,cam,eras:LAY.eras,shops,word:id=>KAKE[id].掛け句,short,dogArt:DF,caption,place:n=>$('place').firstElementChild.textContent=n,go:s=>rise(s),up:()=>rise(),seen:s=>mark(s.id)})}
  go_(o,river,['under','sailing'],'舟を降りる')})}
 const here=()=>inside?{shop:room.shop}:{at:[me.x,me.y,me.yaw]};$('sailb').onclick=()=>sail(here());
 // 地上へ。行き先がなければ、降りてきた所へ戻る。店から来たときは、その店の本棚の前
@@ -261,6 +264,9 @@ function dogStep(dt){stepDog(dp,me,speed,false,open,dt);dv=dogView(dp,me.x,me.y,
 function tick(dt){if(low()){deck.tick(sheet()?0:dt,sheet()?{f:0,s:0,t:0,p:0}:input(),set.speed);R.render(deck.scene,cam);return}if(inside){if(!sheet())room.tick(dt,input(),cam);if(inside){R.render(room.scene,cam);return}}
  if(air.on()){dress(air.falling()?2:0);const n=air.place(),b=$('place').firstElementChild;if(b.textContent!==n)b.textContent=n;air.step(dt,performance.now(),sheet()?{f:0,s:0,t:0,p:0}:input());if(!air.on()){if(!settle)sky.material.opacity=1;return}sky.position.set(me.x,65-130*.19+.4,-me.y);sky.material.opacity=clamp(1.3-cam.position.y/5,0,1);for(const p of props)p.visible=Math.hypot(p.position.x-me.x,p.position.z+me.y)<(p.userData.i<4||p.userData.i>15?38:14);react(dt);R.render(town,cam);return}
  air.leave(dt);if(busyDoor||settle)speed=0;else if(!sheet()){walk(dt);notice(dt);pause(dt)}else speed=0;dress();where(dt);if(!pil.on())dogStep(dt);sky.position.set(me.x,65-130*.19+.4,-me.y);bob+=dt*speed*7;if(pull){if(pull.v<1||speed>.05||Math.abs(angle(me.yaw-pull.yaw))>.35)pull.v-=dt*3;if(pull.v<=0)pull=null}const pv=pull?pull.v*pull.v*(3-2*pull.v):0;cam.position.set(me.x+(pull?.x||0)*pv,.42+pil.height()+(calm?0:Math.sin(bob)*.004*Math.min(1,speed)),-me.y-(pull?.y||0)*pv);cam.rotation.set(me.pitch+.07,me.yaw,0);if(settle)descend(dt);for(const p of props){const d=Math.hypot(p.position.x-me.x,p.position.z+me.y);p.visible=d<(settle?38:20)&&d>Math.max(.34,p.scale.y*.5)}react(dt);R.render(town,cam)}
+// 句の番号つきで開いたときは、その店の前から始める。読み込み直しでは、いた所から続ける
+if(came&&performance.getEntriesByType('navigation')[0]?.type==='navigate'){stand(came.s);placeDog(dp,me)}else if(came)mark(came.s.id);
+addEventListener('hashchange',()=>{const q=askedFor();if(!q||low()||air.on()||busyDoor)return;came=q;cur=null;go(q.s.x,q.s.y,0);stand(q.s);placeDog(dp,me);dress(999)});
 dress(999);tick(.016);$('load').remove();view.focus();toast(document.body.classList.contains('touch')?'左のスティックで歩き、右のスティックで見回します。店に向かって進むと、中へ入れます。':'矢印キーか WASD で歩きます。Shift を押しながら左右で、横へずれます。店に向かって進むと、中へ入れます。',6000);
 let last=performance.now();R.setAnimationLoop(t=>{const dt=clamp((t-last)/1000,.001,.05);last=t;tick(dt)});
 window.__walk={pil,sail,river:()=>river,land,ok,FAR,dive,rise,under:()=>under,me,bgm,air,board,enter,exit,room:()=>room,inside:()=>inside,LAY,RING,TOUR,NAME,go,dress,gl:R,live:()=>boards.length,shops,seen,set,cam,path,tick,short,startAuto,stopAuto,auto:()=>auto,hist,askDog,poke,pickAt,spot,dog,props,info:()=>R.info.render};

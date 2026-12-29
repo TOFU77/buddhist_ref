@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Buddhist Reference</title>
+<link rel="canonical" href="https://tofu77.github.io/buddhist_ref/">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -701,7 +702,30 @@ function updateLocation() {
     el.classList.toggle('selected', i === currentCatIdx));
   document.querySelectorAll('.entry-btn').forEach(el =>
     el.classList.toggle('selected', el.dataset.id === currentEntryId));
+  updateAddress(found && (pcLayout.matches || currentScreen === 'detail'));
 }
+
+// 開いている句を、URL の末尾に「#句の番号/カテゴリの番号」で残す（例: #81-1/7）。散策モードにも同じ形で渡す
+function updateAddress(open) {
+  const mark = open ? `#${currentEntryId}/${currentCatIdx}` : '';
+  const walk = document.getElementById('walk-entry');
+  walk.href = 'walk-mode/prototype/' + mark;
+  walk.title = mark ? 'この句の店の前へ行く' : '句の街を歩いて、言葉に出会う';
+  if (location.hash === mark) return;
+  try { history.replaceState(null, '', location.pathname + location.search + mark); } catch (e) { /* 書けない環境では、URL を変えない */ }
+}
+
+function openFromAddress() {
+  const m = location.hash.match(/^#(\d+-\d+)(?:\/(\d+))?$/);
+  const found = m && findEntry(m[1]);
+  if (!found) return;
+  const cats = found.entry.cats;
+  showList(cats.includes(Number(m[2])) ? Number(m[2]) : cats[0]);
+  const btn = [...document.querySelectorAll('.entry-btn')].find(el => el.dataset.id === m[1]);
+  if (btn) btn.scrollIntoView({ block: 'center' });
+  showDetail(m[1]);
+}
+window.addEventListener('hashchange', openFromAddress);
 pcLayout.addEventListener('change', updateLocation);
 
 function goBack() {
@@ -1132,6 +1156,7 @@ function escJS(s) {
 
 // ── INIT ──────────────────────────────────────────────────────────────────
 buildHome();
+openFromAddress();
 </script>
 </body>
 </html>

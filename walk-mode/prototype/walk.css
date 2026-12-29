@@ -58,8 +58,8 @@ fieldset{border:0;padding:0;margin:14px 0}legend{font-weight:700;padding:0;margi
 .credit{margin-top:18px;padding-top:12px;border-top:1px solid var(--deep);font-size:14px;line-height:1.7}.credit a{color:var(--teal)}
 /* 時代の舟 */
 .sailing #bar,.sailing .stick{display:none!important}.under fieldset:has(#dive),.under fieldset:has(#sailb){display:none}
-#sail[hidden]{display:none}#sail .chips{margin-top:8px}#sail header .go{min-height:44px}
-.sailing #info{max-height:calc(100% - 220px)}
+#sail{display:flex;align-items:center;gap:8px;width:fit-content;max-width:min(1100px,calc(100% - 24px));padding:5px 7px}#sail[hidden]{display:none}#sail .chips{flex:0 1 auto;min-width:0;scrollbar-width:none}#sail .go{flex:none;min-height:44px;white-space:nowrap}
+.sailing #info{max-height:calc(100% - 150px)}
 #sail .chips button{display:block;padding:4px 14px;min-height:44px;font-size:15px;white-space:nowrap}
 /* 牛車の巡礼 */
 .riding:not(.inside) :is(#bar,.stick,#cap){display:none!important}.riding #toast{bottom:auto;top:68px}.riding.touch #toast{top:46px}.inside #pil{display:none}
