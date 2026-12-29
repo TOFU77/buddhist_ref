@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {sides} from './thick.js';
 import {PROP,recall} from './talk.js';
-import {createRoom,WALL} from './room.js';
+import {createRoom} from './room.js';
 import {createSky,SCH} from './sky.js';
 import {createUnder,ZONES,ART as LOW} from './under.js';
 import {createRiver,ART as SEA} from './river.js';
@@ -20,7 +20,7 @@ const set={speed:.8,...load('ku.set',{})};
 async function main(){
 // 更新の直後に、古い位置の一覧と新しい絵が混ざらないよう、一覧は毎回新しいかを確かめる
 const json=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()});
-const ART=['facade_1','facade_2','facade_3','facade_4','facade_5','back','landmarks','props','dog','sand','moss','pond','plank','grass','dirt','w_brick','w_timber','w_white','w_stone','w_tile','w_hedge','w_board','sky_mountain','transport','icons','ox_cart'];
+const ART=['facade_1','facade_2','facade_3','facade_4','facade_5','back','landmarks','props','dog','sand','moss','pond','plank','grass','dirt','sides','eaves','w_stone','w_tile','w_hedge','sky_mountain','transport','icons','ox_cart'];
 // 看板の字は絵に描くので、書体を読み終えてから始める（読めなければ端末の明朝体で進む）
 await Promise.race([Promise.allSettled([400,700].map(w=>document.fonts.load(`${w} 20px "Machi Mincho"`,'句'))),new Promise(r=>setTimeout(r,8000))]);
 let got=0;const [LAY,KAKE,SP,...im]=await Promise.all([json('../layout/town-layout.json'),json('../kakeku.json'),json('../assets/ready/sprites.json'),...ART.map(async n=>{const i=new Image();i.src=`../assets/ready/${n}.webp`;await i.decode();loadStep(++got,ART.length);return i})]);
@@ -61,15 +61,18 @@ const dry=(x,y)=>!inPond(x,y);floor(kinds(['street','lane']),'moss',.005);floor(
 // ---- 店。正面の絵の奥に、壁の箱と屋根を置く
 const FW=1.02,TH=.07,put=(o,x,y,f,h=0)=>{o.position.set(x,h,-y);o.rotation.y=ROT[f];town.add(o);return o},front=(s,o=0)=>[s.x+DIR[s.f][0]*(.2+o),s.y+DIR[s.f][1]*(.2+o)];
 const solid=[],memo=new Map(),once=(k,f)=>{if(!memo.has(k))memo.set(k,f());return memo.get(k)};
-const box=new THREE.BoxGeometry(.93,.74,.66),roof=new THREE.BufferGeometry();
-{const w=.47,d=.35,a=[-w,0,d],b=[w,0,d],c=[w,0,-d],e=[-w,0,-d],p=[-w,.14,0],q=[w,.14,0];roof.setAttribute('position',new THREE.Float32BufferAttribute([...a,...b,...q,...a,...q,...p,...c,...e,...p,...c,...p,...q,...b,...c,...q,...e,...a,...p],3));roof.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,.45,0,0,1,.45,0,.45,0,0,1,0,1,.45,0,0,1,.45,0,.45,0,0,.7,0,.35,.2,0,0,.7,0,.35,.2],2))}
+const box=new THREE.BoxGeometry(.93,.69,.66),eaves=new THREE.BoxGeometry(.98,.055,.7);
+// 寄棟の屋根。横にも瓦の面が下り、壁の上端は軒の下に入る。棟の高さは、正面と背面の絵の輪郭からはみ出さないように店の絵ごとに測った
+const EAVE=.68,TOP=[.97,.94,.92,.95,.94,.85,.94,.95,.94,.97,.9,.94,.94,.88,.95,.96],hip=h=>{const w=.49,d=.35,r=.16,H=h-EAVE,f=Math.hypot(d,H),g=Math.hypot(w-r,H),P=[],U=[],u=1.02;
+ for(const[a,b]of[[1,0],[-1,0]]){P.push(-w*a,0,d*a, w*a,0,d*a, r*a,H,0, -w*a,0,d*a, r*a,H,0, -r*a,H,0);U.push(0,0, 2*w*u,0, (w+r)*u,f*u, 0,0, (w+r)*u,f*u, (w-r)*u,f*u);P.push(w*a,0,d*a, w*a,0,-d*a, r*a,H,0);U.push(0,0, 2*d*u,0, d*u,g*u)}
+ const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(P,3));o.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));return o};
 const fitText=(g,s,w,z)=>{do g.font=`700 ${z}px ${FONT}`;while(g.measureText(s).width>w&&--z>12);return z};
 const work=e=>e.典籍.replace(/（.*?）/g,'');
 const O=new THREE.Object3D(),many=(key,geo,mat,at)=>{const m=new Map();for(const s of shops){const k=key(s);(m.get(k)??m.set(k,[]).get(k)).push(s)}return[...m].map(([k,l])=>{const o=new THREE.InstancedMesh(geo(k),mat(k),l.length);l.forEach((s,i)=>{const[x,y,h,turn]=at(s);O.position.set(x,h,-y);O.rotation.y=ROT[s.f]+(turn||0);O.updateMatrix();o.setMatrixAt(i,O.matrix)});o.userData.list=l;town.add(o);return o})};
 const face=(n,i)=>once(n+i,()=>{const e=SP[n][i],H=FW*e.h/e.w,c=cut(n,i);return{m:basic({map:tex(c),alphaTest:.5,side:THREE.DoubleSide}),g:new THREE.PlaneGeometry(FW,H).translate(0,H/2,0),r:sides(c,FW,H,TH)}}),rim=basic({vertexColors:true,side:THREE.DoubleSide}),fk=s=>facOf(s).join(),fo=k=>{const[n,i]=k.split(',');return face(n,+i)};
 const fronts=many(fk,k=>fo(k).g,k=>fo(k).m,s=>[...front(s,TH),0]);
-solid.push(...many(s=>WALL[s.s],()=>box,k=>basic({map:T(k),color:'#e3e6da'}),s=>[...front(s,-.34),.37]));
-many(()=>0,()=>roof,()=>basic({map:T('w_tile'),side:THREE.DoubleSide,color:'#dfe6df'}),s=>[...front(s,-.34),.74]);
+solid.push(...many(s=>s.s,()=>box,k=>basic({map:tex(canvas(400,432,g=>g.drawImage(IMG.sides,k%4*400,(k>>2)*432,400,432,0,0,400,432))),color:'#eceee2'}),s=>[...front(s,-.34),.345]));
+many(s=>TOP[s.s],hip,()=>once('tile',()=>basic({map:T('w_tile'),side:THREE.DoubleSide,color:'#dfe6df'})),s=>[...front(s,-.34),EAVE]);many(()=>0,()=>eaves,()=>basic({map:T('eaves')}),s=>[...front(s,-.34),EAVE-.0275]);
 many(s=>BACK[s.s],b=>{const e=SP.back[b],h=FW*e.h/e.w;return new THREE.PlaneGeometry(FW,h).translate(0,h/2,0)},b=>basic({map:tex(cut('back',b,480)),alphaTest:.5}),s=>[...front(s,-.69),0,Math.PI]);
 // ---- 掛け句。店の正面の看板に、横書きの1行で掲げる
 function short(e){if(e.s===7)return'コーラン';if(e.s===8)return'ギーター';if(e.s===15)return e.典籍.replace(/[『（].*$/,'').replace('アッシジの','');if(e.s>13){const n=e.典籍.split('『')[0];return n.length>8?n.split('・').pop():n}const q=e.典籍.replace(/（.*?）/g,''),m=q.match(/『(.+?)』/);return(m?m[1]:q).replace(/[・0-9０-９:：].*$/,'').trim()||q}
@@ -176,22 +179,23 @@ function speak(o,say,e,ms=9000){talk={o,left:ms/1000};caption(null);$('toast').h
 function hush(){talk=null;box2.hidden=true}
 // 吹き出しは相手の頭の上。画面からはみ出すときは内側へ寄せる
 function placeTalk(){const W=cv.clientWidth,H=cv.clientHeight,[x,y,z]=spot(talk.o,1.04),w=box2.offsetWidth,h=box2.offsetHeight,off=z>1||x<-40||x>W+40,X=off?W/2:x,left=clamp(X-w/2,12,W-w-12),top=clamp((off?H*.6:y)-h-14,64,H-h-12);box2.style.left=left+'px';box2.style.top=top+'px';box2.style.setProperty('--x',clamp(X-left,22,w-22)+'px');box2.classList.toggle('tail',!off&&top+h<y)}
-// 1回目はいちばん新しい句、続けて押すと一つずつさかのぼる
-function askDog(){if(inside||air.on()||low())return;const now=performance.now();if(now-asked<350)return;back=now-asked<25000&&talk?.o===dog?back+1:0;asked=now;joy=0;const q=recall(hist,back,ENT,id=>KAKE[id].掛け句);speak(dog,q.say,q.e,12000);if(q.end)back=-1;burst(dog,'#9c4941',1)}
+// 一度目はハートだけ。続けて二度触ると、いちばん新しい句から話す。話しているあいだに触ると、一つずつさかのぼる
+function askDog(){if(inside||air.on()||low())return;const now=performance.now();const gap=now-asked,on=talk?.o===dog;if(gap<(on?350:90))return;asked=now;joy=0;if(!on&&gap>1200){hush();burst(dog,'#9c4941',1);return}back=on?back+1:0;const q=recall(hist,back,ENT,id=>KAKE[id].掛け句);speak(dog,q.say,q.e,12000);if(q.end)back=-1;burst(dog,'#9c4941',1)}
 function poke(o){if(o.userData.i>19){pil.menu();return}if(o.userData.i===19){sail(here());return}if(o.userData.i===18){board();return}if(o.userData.i===16){dive({arm:armOf(o)});return}const u=o.userData,[say,ids,c]=PROP[u.i];u.t=0;speak(o,say,ENT[ids[u.n++%ids.length]]);burst(o,c)}
 const dotTex=tex(canvas(8,8,g=>{g.fillStyle='#fff';g.fillRect(0,0,8,8)})),heartTex=tex(canvas(28,24,g=>{g.fillStyle='#fff';['.##.##.','#######','#######','.#####.','..###..','...#...'].forEach((l,y)=>[...l].forEach((q,x)=>q==='#'&&g.fillRect(x*4,y*4,4,4)))}));
 const bits=Array.from({length:7},()=>{const o=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,alphaTest:.3}));o.visible=false;town.add(o);return o});let bt=9;
 function burst(o,c,heart){bt=0;bits.forEach((b,i)=>{b.material.map=heart?heartTex:dotTex;b.material.color.set(c);b.userData={o,x:(i/6-.5)*o.scale.x*.9,y:o.scale.y*(heart?.95:.75+i%3*.1),s:heart?.055:.022,up:heart?1:-1,d:i*.05};b.visible=!heart||i<3})}
 function react(dt){joy+=dt;bt+=dt;for(const b of bits)if(b.visible){const u=b.userData,k=(bt-u.d)/1.1;if(k>1){b.visible=false;continue}const q=Math.max(0,k);b.position.set(u.o.position.x+Math.cos(me.yaw)*u.x*(u.up>0?1.6:1),Math.max(.01,u.o.position.y+u.y+u.up*q*.22),u.o.position.z-Math.sin(me.yaw)*u.x);b.scale.set(u.s*(u.up>0?1.15:1),u.s,1)}
  for(const p of props){const u=p.userData;if(u.t<.6){u.t+=dt;p.scale.y=u.h*(calm||u.t>=.6?1:1+Math.sin(u.t/.6*Math.PI*4)*.09*(1-u.t/.6))}}
- if(talk){talk.left-=dt;if(talk.left<=0)hush();else placeTalk()}}
+ // 置物の吹き出しは、いちばん近づいた所から0.9マス離れたら消す。犬はついてくるので、時間だけで消す
+ if(talk){talk.left-=dt;let far=false;if(talk.o!==dog){const d=Math.hypot(talk.o.position.x-me.x,talk.o.position.z+me.y);talk.near=Math.min(talk.near??d,d);far=d>talk.near+.9}if(far||talk.left<=0)hush();else placeTalk()}}
 // ---- 店の出入り
 const WIKI=await json('../wiki.json'),CTX=await json('../context.json'),bookOf=e=>WIKI.books[e.典籍.replace(/（.*?）/g,'').replace(/[0-9０-９].*$/,'')],OUT={N:0,E:-Math.PI/2,S:Math.PI,W:Math.PI/2};let room=null,under=null,river=null,deck=null,from=null,inside=false,push=0,busyDoor=false;
 function ahead(){for(const s of boards){const fx=-Math.sin(me.yaw)*DIR[s.f][0]+Math.cos(me.yaw)*DIR[s.f][1];if(fx>-.8)continue;const dx=me.x-s.x,dy=me.y-s.y,o=dx*DIR[s.f][0]+dy*DIR[s.f][1],l=Math.abs(dx*DIR[s.f][1]-dy*DIR[s.f][0]);if(o>.4&&o<.85&&l<.5)return s}return null}
 function tapShop(e){const b=cv.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const h=ray.intersectObjects(fronts)[0];if(!h||h.distance>2.6)return false;enter(h.object.userData.list[h.instanceId]);return true}
 const fade=f=>{busyDoor=true;$('fade').classList.add('on');setTimeout(async()=>{try{await f()}finally{$('fade').classList.remove('on');busyDoor=false}},calm?0:220)};
 async function enter(s){if(!s||inside||busyDoor||air.on()||low())return;stopAuto();hush();remember(s.id,true);fade(async()=>{
- if(!room){await Promise.all(['room_props','verse_1','verse_2','r_wood','r_mat','r_brick','r_blue'].map(async n=>{const i=new Image();i.src=`../assets/ready/${n}.webp`;await i.decode();IMG[n]=i}));
+ if(!room){await Promise.all(['w_brick','w_timber','w_white','w_board','room_props','verse_1','verse_2','r_wood','r_mat','r_brick','r_blue'].map(async n=>{const i=new Image();i.src=`../assets/ready/${n}.webp`;await i.decode();IMG[n]=i}));
   room=createRoom({el,canvas,tex,sprites:SP,image:n=>IMG[n],font:FONT,ink:INK,rim:RIM,dog:{sit:DF[12][0],jump:DF[14][0]},entries:shops,word:id=>KAKE[id].掛け句,school:i=>SCH[i],down:s=>dive({shop:s}),tour:s=>pil.has(s)&&{name:pil.has(s).name,go:()=>exit(null,()=>pil.from(s))},wiki:(s,t)=>WIKI.themes[s+':'+t]??WIKI.themes[t],book:bookOf,context:id=>CTX[id],go:s=>exit(s),leave:()=>exit(),view})}
  step1(s)})}
 function step1(s){mark(s.id);caption(null);keys.clear();stick.off();eye.off();$('toast').hidden=true;inside=true;room.open(s);document.body.classList.add('inside');cam.clearViewOffset();$('place').firstElementChild.textContent=s.e.典籍}

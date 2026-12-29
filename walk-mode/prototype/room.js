@@ -3,9 +3,9 @@ import * as THREE from 'three';
 const R=2.4,HI=2.9,EYE=1.42,TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>a-TAU*Math.round(a/TAU);
 // 宗派ごとの床、句の全文を掛ける枠（verse の番号）
 const FLOOR=['r_wood','r_mat','r_mat','r_mat','r_wood','r_mat','r_brick','r_brick','r_brick','r_mat','r_wood','r_blue','r_brick','r_wood','r_blue','r_brick'];
-// 外壁の素材と、店の中の上の壁。上の壁は漆喰と藤が基本で、東アジアの5つだけ板。
-// 腰壁は外壁に合わせる。上の壁と同じ素材になる店は、腰壁で区切らず床まで通す
-export const WALL=['w_brick','w_timber','w_timber','w_board','w_stone','w_board','w_stone','w_white','w_timber','w_board','w_board','w_stone','w_brick','w_stone','w_white','w_brick'];
+// 店の素材と、店の中の上の壁。外の側面は、この素材を正面の柱や帯の枠にはめたもの（assets/prepare.py の SIDE）。上の壁は漆喰と藤が基本で、東アジアの5つだけ板。
+// 腰壁は店の素材に合わせる。上の壁と同じ素材になる店は、腰壁で区切らず床まで通す
+const WALL=['w_brick','w_timber','w_timber','w_board','w_stone','w_board','w_stone','w_white','w_timber','w_board','w_board','w_stone','w_brick','w_stone','w_white','w_brick'];
 const UP=WALL.map((_,i)=>[3,4,5,9,10].includes(i)?'w_board':'w_white'),DADO=WALL.map((w,i)=>i===7?'r_blue':w);
 const STAND=[[11,3],[14,15],[11,2]],SIDE=[[7,13],[8,12],[5,12],[9,2],[7,12],[9,13],[4,13],[7,12],[8,13],[5,2],[9,12],[4,2],[4,15],[7,15],[5,15],[6,13]];
 
