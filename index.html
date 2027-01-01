@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Buddhist Reference</title>
+<title>Buddhist Reference｜仏教・世界古典の聖句辞典と、句の街の散策</title>
+<meta name="description" content="ドーパミンを刺激する画面から少し離れて、古い言葉と静かに過ごすためのサイト。仏典、聖書、コーラン、論語、老荘、西洋哲学などの524句を、辞典で一句ずつ読むことも、3Dの「句の街」を歩いて出会うこともできます。無料、登録不要、広告なし。">
 <link rel="canonical" href="https://tofu77.github.io/buddhist_ref/">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -517,6 +518,43 @@ body {
   #detail-body:empty::before { content: '句を選ぶと、ここに詳細を表示します'; font-size: 13px; color: var(--text3); }
 }
 
+/* ── 紹介文（アプリの画面の下） ── */
+html { scrollbar-color: var(--border) var(--bg); }
+body { scrollbar-color: auto; }
+#screen-detail, .col-scroll, #wiki-content-area, #history-list { overscroll-behavior: contain; }
+.about-link { color: var(--text2); text-underline-offset: 3px; }
+#about {
+  border-top: 1px solid var(--border);
+  padding: 72px 24px 64px;
+  font-size: 16px; line-height: 2.1; color: var(--text);
+}
+#about > * { max-width: 920px; margin-left: auto; margin-right: auto; }
+#about h2 { font-size: 26px; line-height: 1.7; font-weight: 500; margin-bottom: 24px; text-wrap: balance; }
+#about h3 { font-size: 19px; line-height: 1.7; font-weight: 500; color: var(--accent); margin-bottom: 10px; }
+#about p + p { margin-top: 1em; }
+#about a { color: var(--accent); text-underline-offset: 4px; }
+#about a:focus-visible, .about-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#about .lead { max-width: 920px; }
+#about .lead p, #about .ways p { max-width: 38em; }
+#about .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 56px; }
+#about .first { margin-top: 64px; }
+#about .first ul { list-style: none; border-top: 1px solid var(--border); }
+#about .first li { border-bottom: 1px solid var(--border); }
+#about .first li a { display: block; padding: 14px 0; color: var(--text); text-decoration: none; }
+#about .first li a:hover { color: var(--accent); }
+#about .first cite { display: block; font-style: normal; font-size: 13px; color: var(--text2); }
+#about .note { margin-top: 48px; font-size: 13px; line-height: 2; color: var(--text2); }
+@media (max-width: 700px) {
+  #about { padding: 48px 20px 56px; }
+  #about h2 { font-size: 22px; }
+  #about .ways { grid-template-columns: 1fr; gap: 40px; margin-top: 40px; }
+  #about .first { margin-top: 48px; }
+}
+/* 画面を切り替える幅では、句を読んでいる間は出さない */
+@media (max-width: 999px) {
+  #app:has(#screen-home:not(.active)) ~ #about { display: none; }
+}
+
 /* ── OVERLAY ── */
 #overlay {
   display: none; position: fixed; inset: 0;
@@ -549,7 +587,8 @@ body {
         </div>
         <div id="disclaimer" style="font-size:10px;color:var(--text3);line-height:1.8;padding:10px 14px 6px;border-top:1px solid var(--border);">
           本アプリは比較研究・個人の思索を目的とした参照ツールであり、特定の宗教の優劣を論じるものではありません。<br>
-          日本語の訳文はAIによる意訳で、専門家の確認は受けていません。
+          日本語の訳文はAIによる意訳で、専門家の確認は受けていません。<br>
+          <a class="about-link" href="#about" style="display:inline-block;padding:6px 0;font-size:12px;">このサイトについて</a>
         </div>
       </div>
       <div id="home-right">
@@ -605,6 +644,39 @@ body {
     </div>
   </div>
 </div>
+
+<!-- 紹介文。検索から来た人にも読めるよう、HTML に直接書く -->
+<section id="about" aria-labelledby="about-title">
+  <div class="lead">
+    <h2 id="about-title">刺激の強い画面から離れて、古い言葉と静かに過ごす</h2>
+    <p>次々に流れてくる動画、増えていく通知、気になる「いいね」の数。ドーパミンを刺激する画面を見つづけて、少し疲れたときのためのサイトです。</p>
+    <p>ここにあるのは、仏典、聖書、コーラン、バガヴァッド・ギーター、論語、老子と荘子、ギリシャ・ローマの哲学から、近現代の思想までの524句です。おすすめも、ランキングも、通知もありません。一句だけ読んで、閉じてもかまいません。</p>
+    <p>過ごし方は、ふたつあります。</p>
+  </div>
+  <div class="ways">
+    <div>
+      <h3>読む — 聖句辞典</h3>
+      <p>「病・老い・死後」「家族・友人」「喜び・平和・幸福」など、14の主題から言葉を探します。左に仏教、右にその他の思想が並ぶので、同じ悩みに別の土地の人がどう答えたかを見くらべられます。</p>
+      <p>句を開くと、原文と訳文、誰がどんな場面で語った言葉か、典籍の解説が読めます。気にかかることがあって、落ち着いて考えたいときに。</p>
+      <p><a href="#app">辞典で言葉を探す</a></p>
+    </div>
+    <div>
+      <h3>歩く — 散策モード「句の街」</h3>
+      <p>524軒の店が並ぶ3Dの街です。店先に一句ずつ掲げてあり、歩いていると横目に入ってきます。点数も、制限時間も、目的地もありません。</p>
+      <p>歩き疲れたら、牛車に揺られて同じ経典の店を巡ったり、舟で時代の川を下ったり、気球で空から眺めたり。音楽ははじめは止めてあり、好きなときに流せます。何も探したくないときに。</p>
+      <p><a href="walk-mode/prototype/">句の街を歩く</a></p>
+    </div>
+  </div>
+  <div class="first">
+    <h3>はじめの一句に</h3>
+    <ul>
+      <li><a href="#82-21/12">勝てば怨みが生まれ、負ければ自分を卑しむ。勝ち負けの心を去れば、争いなく、おのずと安らぐ。<cite>法句経（漢訳）安寧品</cite></a></li>
+      <li><a href="#89-26/12">川がすべて海に入るように、欲望がこの人に入っても揺れない者——彼が平和を得る。<cite>バガヴァッド・ギーター 2章70節</cite></a></li>
+      <li><a href="#92-13/8">人を悩ませるのは、物事そのものではない。物事についての、その人の思いである。<cite>エピクテトス『提要』</cite></a></li>
+    </ul>
+  </div>
+  <p class="note">無料で、登録は要りません。広告もありません。スマートフォンでもパソコンでも使えます。閲覧の履歴は、お使いの端末の中にだけ残ります。特定の宗教をすすめるものではなく、医療や心理の助言でもありません。日本語の訳文はAIによる意訳で、専門家の確認は受けていません。</p>
+</section>
 
 <!-- History Panel -->
 <div id="history-panel">
@@ -724,8 +796,10 @@ function openFromAddress() {
   const btn = [...document.querySelectorAll('.entry-btn')].find(el => el.dataset.id === m[1]);
   if (btn) btn.scrollIntoView({ block: 'center' });
   showDetail(m[1]);
+  window.scrollTo(0, 0); // 下の紹介文まで動いていても、アプリの画面に戻す
 }
 window.addEventListener('hashchange', openFromAddress);
+document.querySelector('#about .first').addEventListener('click', e => { if (e.target.closest('a')) window.scrollTo(0, 0); });
 pcLayout.addEventListener('change', updateLocation);
 
 function goBack() {
